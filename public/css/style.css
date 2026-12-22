@@ -663,11 +663,13 @@ html.no-webgl .van__hint { display: none; }
   .fcar__specs li:last-child b { color: var(--gold); }
 
   .van { height: 200vh; }
-  .van__pin { align-items: flex-end; padding-bottom: 150px; }
+  .van::before, .van::after { height: 10vh; }    /* the van moves with the section here: keep the fades off it */
+  .van__pin { align-items: flex-end; padding-bottom: 112px; }
   .van__copy { max-width: none; }
   .van__lede { margin: 16px 0 0; font-size: 15px; line-height: 1.55; }
   .van__copy .btn { margin-top: 22px; }
-    .van__specs { left: var(--gutter); right: auto; bottom: 40px; gap: 26px; }
+  .van__copy .eyebrow { margin-bottom: 14px; }
+  .van__specs { left: var(--gutter); right: auto; bottom: 26px; gap: 26px; }
   .van__specs b { font-size: 24px; }
   .van__hint { display: none; }
 
@@ -698,6 +700,13 @@ html.no-webgl .van__hint { display: none; }
 
   .footer__grid { grid-template-columns: 1fr 1fr; }
 }
+/* Small phones (iPhone SE size): the van needs the room more than the figures, which the fleet cards already show.
+   device-height because it stays the same when the browser toolbar collapses; max-height would make the text jump. */
+@media (max-width: 760px) and (max-device-height: 700px) {
+  .van__pin { padding-bottom: 34px; }
+  .van__specs { display: none; }
+}
+
 
 @media (hover: none) {
   .fcar:hover { padding-block: 26px; }

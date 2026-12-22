@@ -234,10 +234,16 @@ function initHeroDrift() {
 
 /* ---------- WebGL stage ↔ scroll ---------- */
 function initStageScroll() {
-  let heroP = 0, vanQ = 0, heroOn = true, vanOn = false;
+  let heroP = 0, vanQ = 0, vanPinned = 0, heroOn = true, vanOn = false;
+  const stageEl = $('.stage'), pin = $('.van__pin');
+  const phone = matchMedia('(max-width: 760px)');     // same breakpoint as scene.js
 
   const sync = () => {
-    if (vanOn) stage.setMode('van', vanQ);
+    // Phones: the van travels with its text, so it is never cut in half by a neighbouring section,
+    // and it turns only while the section is pinned.
+    const onPhone = phone.matches;
+    stageEl.style.transform = vanOn && onPhone ? `translateY(${pin.getBoundingClientRect().top}px)` : '';
+    if (vanOn) stage.setMode('van', onPhone ? vanPinned : vanQ);
     else stage.setMode('hero', heroP);
     const shouldRun = heroOn || vanOn;
     if (shouldRun && !stage.running) stage.start();
@@ -252,7 +258,11 @@ function initStageScroll() {
   ScrollTrigger.create({
     trigger: '.van', start: 'top bottom', end: 'bottom top',
     onUpdate: (s) => { vanQ = s.progress; sync(); },
-    onToggle: (s) => { vanOn = s.isActive; $('.stage').classList.toggle('is-van', s.isActive); sync(); },
+    onToggle: (s) => { vanOn = s.isActive; stageEl.classList.toggle('is-van', s.isActive); sync(); },
+  });
+  ScrollTrigger.create({
+    trigger: '.van', start: 'top top', end: 'bottom bottom',
+    onUpdate: (s) => { vanPinned = s.progress; sync(); },
   });
 
   // The van downloads only for visitors who scroll towards it (about two screens before the section)
@@ -260,8 +270,10 @@ function initStageScroll() {
 
   // Phones: tell the stage how much room the text leaves for the car (header bottom → first line of text)
   const measure = () => {
-    const vh = innerHeight, top = ($('.header')?.getBoundingClientRect().bottom ?? 60) / vh;
-    const heroText = $('.hero .eyebrow'), pin = $('.van__pin'), vanText = $('.van__copy');
+    // offsetHeight, not the on-screen position: the header slides away while scrolling down, which is
+    // also when a phone's toolbar collapses and fires `resize`. The van was then framed underneath it.
+    const vh = stageEl.clientHeight, top = ($('.header')?.offsetHeight ?? 60) / vh;
+    const heroText = $('.hero .eyebrow'), vanText = $('.van__copy');
     const frames = {};
     if (heroText) {
       // Position inside the hero, ignoring the scroll-driven drift of the copy
@@ -270,6 +282,7 @@ function initStageScroll() {
     }
     if (pin && vanText) frames.van = [top, (vanText.getBoundingClientRect().top - pin.getBoundingClientRect().top) / vh];
     stage.setFrames(frames);
+    sync();
   };
   measure();
   addEventListener('resize', debounce(measure, 150));

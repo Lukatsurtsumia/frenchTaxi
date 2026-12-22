@@ -157,6 +157,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     if (next !== shown) {
       if (shown) shown.rig.visible = false;
       if (next) { next.rig.visible = true; scene.environmentIntensity = CARS[name].light; }
+      Object.assign(rig, goal);               // open on its own pose instead of gliding over from the other car's
       reveal = shown === null && name === 'hero' ? 1 : 0;
       shown = next;
     }
@@ -177,7 +178,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   const poses = {
     hero(p) {
       const e = ease(p);
-      if (isMobile) return { az: lerp(2.3, 1.45, e), h: lerp(1.35, 0.7, e), ty: 0.5, offX: 0, ...phoneFraming(frames.hero, lerp(1, 0.85, e)) };
+      if (isMobile) return { az: lerp(2.3, 1.45, e), h: lerp(1.35, 0.7, e), ty: 0.5, offX: 0, ...phoneFraming(frames.hero, lerp(1, 0.85, e), 0.03) };
       return {
         az: lerp(2.7, 1.45, e), h: lerp(1.35, 0.7, e), r: lerp(9.6, 6.6, e),
         ty: 0.5, offX: lerp(-0.02, -0.04, e), offY: lerp(0.1, 0.02, e),
@@ -188,21 +189,23 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
         // front-left ¾ → nose → right-side profile → rear ¾, as the section scrolls
         az: lerp(4.0, 0.9, q) + drag, h: lerp(1.7, 0.8, q),
         r: lerp(9.2, 8.4, Math.sin(q * Math.PI)), ty: 0.5, offX: -0.19, offY: 0.03,
-        ...(isMobile ? { offX: 0, ...phoneFraming(frames.van, 1) } : {}),
+        // Phones open on the front ¾, the whole van in view, and end on the rear ¾
+        ...(isMobile ? { az: lerp(2.75, 0.9, q) + drag, offX: 0, ...phoneFraming(frames.van, 1.08, -0.02) } : {}),
       };
     },
   };
 
   function setMode(next, t) { mode = next; modeT = clamp01(t); }
 
-  /** Phones: pick the camera distance so the car (with its reflection) fits the free band, and centre it there. */
-  function phoneFraming([top, bottom], zoom) {
+  /** Phones: pick the camera distance so the car (with its reflection) fits the free band, and centre it there.
+   *  `zoom` scales that distance; `lift` nudges the car up (fraction of the height): the van is taller, so it sits lower. */
+  function phoneFraming([top, bottom], zoom, lift) {
     const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const tanH = tanV * camera.aspect;
     const band = Math.max(0.18, bottom - top);
     const rWidth = CAR_SPAN / (0.9 * 2 * tanH);           // car ≈ 90 % of the screen width…
     const rHeight = CAR_HEIGHT / (band * 0.95 * 2 * tanV); // …unless the band is too short for that
-    return { r: Math.max(rWidth, rHeight) * zoom, offY: 0.5 - (top + bottom) / 2 + 0.03 };
+    return { r: Math.max(rWidth, rHeight) * zoom, offY: 0.5 - (top + bottom) / 2 + lift };
   }
   function setFrames(next) { Object.assign(frames, next); }
 
