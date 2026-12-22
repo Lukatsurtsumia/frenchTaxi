@@ -82,22 +82,25 @@ return [
 
     'fleet' => [
         'eyebrow' => 'The fleet',
-        'title' => 'Two ways to <em>arrive.</em>',
+        'title' => 'Three ways to <em>arrive.</em>',
         'lede' => 'Every car under two years old, black on black, Wi-Fi, chilled water, chargers for every phone. Chosen for silence first.',
         'business_model' => 'Hyundai Tucson',
         'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'guests',
         'bags' => 'bags',
         'from' => 'from',
+        'bespoke_label' => 'Tailor-made journeys',
+        'bespoke_text' => 'Several stops, a wedding, a day between Èze and Saint-Tropez, or both cars together. Tell us your plans and we arrange the whole journey.',
+        'bespoke_cta' => 'Plan your journey',
     ],
 
     'van' => [
         'eyebrow' => 'Van Privé · Mercedes-Benz Vito',
-        'title' => 'Room<br><em>for seven.</em>',
-        'lede' => 'A black Mercedes-Benz Vito with your own chauffeur. Family, friends or colleagues travel together in one car, from the airport to the villa or for a whole day along the coast.',
-        'cta' => 'Reserve the Vito',
+        'title' => 'Travel together,<br><em>arrive relaxed.</em>',
+        'lede' => 'Professional private chauffeur service across the Riviera. Met by name, luggage handled, and up to seven guests in one black Mercedes-Benz Vito.',
+        'cta' => 'Book your journey',
         'specs' => 'Specifications',
-        'hourly' => 'Hourly',
+        'wait' => 'Free airport wait',
         'drag' => 'Drag to turn',
     ],
 

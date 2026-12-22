@@ -474,7 +474,7 @@ function initDestinations() {
   });
 }
 
-/* ---------- Fleet: line-drawn silhouettes ---------- */
+/* ---------- Fleet: line drawings ---------- */
 function initFleet() {
   $$('.fcar').forEach((row) => {
     const paths = $$('.draw', row);
@@ -490,6 +490,7 @@ function initFleet() {
         gsap.fromTo(paths, { strokeDashoffset: (i, el) => el.getTotalLength() }, { strokeDashoffset: 0, duration: 1.6, ease: 'power3.inOut', stagger: 0.08, overwrite: true });
       });
     }
+    if (!row.dataset.class) return;          // the tailor-made card is a normal link to the booking form
     row.addEventListener('click', () => {
       booking?.setClass(row.dataset.class);
       scrollTo('#reserve');

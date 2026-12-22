@@ -349,6 +349,14 @@ html.has-cursor, html.has-cursor a, html.has-cursor button { cursor: none; }
 .fcar__svg .draw { fill: none; stroke: var(--gold); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; opacity: .85; }
 .fcar__specs { display: flex; gap: 22px; justify-content: flex-end; list-style: none; margin: 0; padding: 0; color: var(--muted); }
 .fcar__specs b { color: var(--ivory); font-weight: 400; }
+/* Third option: a service, not a car, so it gets a gold panel instead of a plain row */
+.fcar--bespoke { margin-top: 28px; padding: 34px 32px; border: 1px solid rgba(212,180,122,.42); border-radius: 22px; background: radial-gradient(120% 160% at 100% 0, rgba(212,180,122,.24), rgba(212,180,122,.05) 58%), #100f0e; color: inherit; text-decoration: none; }
+.fcar--bespoke::before { display: none; }
+.fcar--bespoke:hover { padding-block: 34px; border-color: var(--gold); }
+.fcar--bespoke h3 { font-style: italic; color: var(--gold); }
+.fcar--bespoke .fcar__svg .draw { stroke: var(--ivory); }
+.fcar__pitch p { margin: 0 0 14px; color: var(--ivory-2); font-size: 14px; line-height: 1.6; }
+.fcar__pitch span { color: var(--gold); font-size: 10px; }
 
 /* ---------- Van (3D) ---------- */
 .van { position: relative; z-index: 1; height: 260vh; }
@@ -359,8 +367,8 @@ html.no-webgl .van { height: auto; }
 html.no-webgl .van__hint { display: none; }
 .van__pin { position: sticky; top: 0; z-index: 2; height: 100vh; height: 100svh; display: flex; align-items: center; padding: 0 var(--gutter); pointer-events: none; }
 .van__pin > * { pointer-events: auto; }
-.van__copy { max-width: 460px; }
-.van__lede { color: var(--ivory-2); margin: 28px 0 32px; }
+.van__copy { max-width: 620px; }
+.van__lede { max-width: 460px; color: var(--ivory-2); margin: 28px 0 32px; }
 .van__specs { position: absolute; right: var(--gutter); bottom: clamp(36px, 8vh, 80px); display: flex; gap: 40px; }
 .van__specs div { display: flex; flex-direction: column; gap: 6px; }
 .van__specs span { color: var(--muted); font-size: 10px; }
@@ -585,7 +593,7 @@ html.no-webgl .van__hint { display: none; }
   .burger { display: block; }
   .hero__route { display: none; }
   .fcar { grid-template-columns: 50px 1fr 1fr; }
-  .fcar__specs { grid-column: 2 / -1; justify-content: flex-start; }
+  .fcar__specs, .fcar__pitch { grid-column: 2 / -1; justify-content: flex-start; }
   .svc-grid { grid-template-columns: 1fr 1fr; }
   .reserve__wrap { grid-template-columns: 1fr; }
   .reserve__intro { position: static; }
@@ -634,6 +642,10 @@ html.no-webgl .van__hint { display: none; }
     background: linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.01) 60%), #0d0e11;
   }
   .fcar:hover, .fcar:active { padding-block: 14px 16px; border-color: rgba(212,180,122,.45); }
+  .fcar--bespoke { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-template-areas: "n n" "name svg" "pitch pitch"; column-gap: 14px; align-items: center; margin-top: 0; padding: 14px 16px 18px; background: radial-gradient(120% 120% at 100% 0, rgba(212,180,122,.26), rgba(212,180,122,.06) 62%), #100f0e; }
+  .fcar--bespoke:hover h3 { font-style: italic; color: var(--gold); }
+  .fcar--bespoke .fcar__svg { background: none; }
+  .fcar__pitch { grid-area: pitch; margin-top: 8px; }
   .fcar::before { display: none; }
   .fcar:hover h3 { transform: none; font-style: normal; color: var(--ivory); }
   .fcar__n { grid-area: n; display: flex; justify-content: space-between; font-size: 10px; }
@@ -653,8 +665,8 @@ html.no-webgl .van__hint { display: none; }
   .van { height: 200vh; }
   .van__pin { align-items: flex-end; padding-bottom: 150px; }
   .van__copy { max-width: none; }
-  .van__lede { display: none; }
-  .van__copy .btn { margin-top: 28px; }
+  .van__lede { margin: 16px 0 0; font-size: 15px; line-height: 1.55; }
+  .van__copy .btn { margin-top: 22px; }
     .van__specs { left: var(--gutter); right: auto; bottom: 40px; gap: 26px; }
   .van__specs b { font-size: 24px; }
   .van__hint { display: none; }

@@ -81,22 +81,25 @@ return [
 
     'fleet' => [
         'eyebrow' => 'La flotte',
-        'title' => "Deux façons <em>d'arriver.</em>",
+        'title' => "Trois façons <em>d'arriver.</em>",
         'lede' => "Des voitures de moins de deux ans, noir sur noir, Wi-Fi, eau fraîche, chargeurs pour tous les téléphones. Choisies d'abord pour leur silence.",
         'business_model' => 'Hyundai Tucson',
         'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'passagers',
         'bags' => 'bagages',
         'from' => 'dès',
+        'bespoke_label' => 'Trajets sur mesure',
+        'bespoke_text' => 'Plusieurs arrêts, un mariage, une journée entre Èze et Saint-Tropez, ou les deux voitures ensemble. Parlez-nous de votre projet : nous organisons tout le trajet.',
+        'bespoke_cta' => 'Préparer votre trajet',
     ],
 
     'van' => [
         'eyebrow' => 'Van Privé · Mercedes-Benz Vito',
-        'title' => 'De la place<br><em>pour sept.</em>',
-        'lede' => "Un Mercedes-Benz Vito noir avec votre propre chauffeur. Famille, amis ou collègues voyagent ensemble dans une seule voiture, de l'aéroport à la villa ou pour une journée entière sur la côte.",
-        'cta' => 'Réserver le Vito',
+        'title' => 'Voyagez ensemble,<br><em>arrivez sereins.</em>',
+        'lede' => "Service professionnel de chauffeur privé sur toute la Riviera. Accueil à votre nom, bagages pris en charge et jusqu'à sept passagers dans un seul Mercedes-Benz Vito noir.",
+        'cta' => 'Réserver votre trajet',
         'specs' => 'Caractéristiques',
-        'hourly' => "À l'heure",
+        'wait' => 'Attente aéroport offerte',
         'drag' => 'Glissez pour tourner',
     ],
 
