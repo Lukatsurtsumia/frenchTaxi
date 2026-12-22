@@ -108,7 +108,7 @@ function fadeInStage(delay) {
 /** Everything that needs the WebGL stage. Runs at boot, or later if the car loads after the intro. */
 function attachStage() {
   initStageScroll();
-  stage.bindDrag($('.gt'));
+  stage.bindDrag($('.van'));
 }
 
 /* ---------- Intro: loader out, lights on, headline in ---------- */
@@ -195,7 +195,7 @@ function initUI() {
   initReveals();
   initCoast();
   initFleet();
-  initGT();
+  initVan();
   initNight();
   initServices();
   initNumbers();
@@ -223,7 +223,7 @@ function initMobileBar() {
   io.observe(hero);
   io.observe(reserve);
   // Also stay out of the way where the page has its own call to action or contact links
-  for (const sel of ['#grand-tourisme', '#after-dark', '.footer']) { const el = $(sel); if (el) io.observe(el); }
+  for (const sel of ['#van', '#after-dark', '.footer']) { const el = $(sel); if (el) io.observe(el); }
 }
 
 /* ---------- Hero copy drifts up and fades as the car turns away (with or without WebGL) ---------- */
@@ -234,12 +234,12 @@ function initHeroDrift() {
 
 /* ---------- WebGL stage ↔ scroll ---------- */
 function initStageScroll() {
-  let heroP = 0, gtQ = 0, heroOn = true, gtOn = false;
+  let heroP = 0, vanQ = 0, heroOn = true, vanOn = false;
 
   const sync = () => {
-    if (gtOn) stage.setMode('gt', gtQ);
+    if (vanOn) stage.setMode('van', vanQ);
     else stage.setMode('hero', heroP);
-    const shouldRun = heroOn || gtOn;
+    const shouldRun = heroOn || vanOn;
     if (shouldRun && !stage.running) stage.start();
     if (!shouldRun && stage.running) stage.stop();
   };
@@ -250,25 +250,25 @@ function initStageScroll() {
     onToggle: (s) => { heroOn = s.isActive || s.progress < 1; sync(); },
   });
   ScrollTrigger.create({
-    trigger: '.gt', start: 'top bottom', end: 'bottom top',
-    onUpdate: (s) => { gtQ = s.progress; sync(); },
-    onToggle: (s) => { gtOn = s.isActive; $('.stage').classList.toggle('is-gt', s.isActive); sync(); },
+    trigger: '.van', start: 'top bottom', end: 'bottom top',
+    onUpdate: (s) => { vanQ = s.progress; sync(); },
+    onToggle: (s) => { vanOn = s.isActive; $('.stage').classList.toggle('is-van', s.isActive); sync(); },
   });
 
-  // The GT car downloads only for visitors who scroll towards it (about two screens before the section)
-  ScrollTrigger.create({ trigger: '.gt', start: 'top 300%', once: true, onEnter: () => stage.loadGt() });
+  // The van downloads only for visitors who scroll towards it (about two screens before the section)
+  ScrollTrigger.create({ trigger: '.van', start: 'top 300%', once: true, onEnter: () => stage.loadVan() });
 
   // Phones: tell the stage how much room the text leaves for the car (header bottom → first line of text)
   const measure = () => {
     const vh = innerHeight, top = ($('.header')?.getBoundingClientRect().bottom ?? 60) / vh;
-    const heroText = $('.hero .eyebrow'), pin = $('.gt__pin'), gtText = $('.gt__copy');
+    const heroText = $('.hero .eyebrow'), pin = $('.van__pin'), vanText = $('.van__copy');
     const frames = {};
     if (heroText) {
       // Position inside the hero, ignoring the scroll-driven drift of the copy
       const content = $('.hero__content'), drift = (gsap.getProperty(content, 'yPercent') / 100) * content.offsetHeight;
       frames.hero = [top, (heroText.getBoundingClientRect().top - $('.hero').getBoundingClientRect().top - drift) / vh];
     }
-    if (pin && gtText) frames.gt = [top, (gtText.getBoundingClientRect().top - pin.getBoundingClientRect().top) / vh];
+    if (pin && vanText) frames.van = [top, (vanText.getBoundingClientRect().top - pin.getBoundingClientRect().top) / vh];
     stage.setFrames(frames);
   };
   measure();
@@ -382,14 +382,14 @@ function initMagnetic() {
 /* ---------- Generic reveals ---------- */
 function initReveals() {
   if (reduced) return;
-  $$('.section .eyebrow, .dest .eyebrow, .gt .eyebrow, .final .eyebrow').forEach((el) => {
+  $$('.section .eyebrow, .dest .eyebrow, .van .eyebrow, .final .eyebrow').forEach((el) => {
     gsap.from(el.querySelector('.eyebrow__line'), { scaleX: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     gsap.from(el, { opacity: 0, x: -14, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   $$('.h2, .final__title').forEach((el) => {
     gsap.from(el, { opacity: 0, y: 60, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
-  $$('.section-head__lede, .gt__lede, .reserve__assure, .book, .voices__nav, .final__ctas, .footer__grid > div').forEach((el) => {
+  $$('.section-head__lede, .van__lede, .reserve__assure, .book, .voices__nav, .final__ctas, .footer__grid > div').forEach((el) => {
     gsap.from(el, { opacity: 0, y: 30, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
   });
   $$('.reveal-img').forEach((el) => {
@@ -498,10 +498,10 @@ function initFleet() {
   });
 }
 
-/* ---------- Grand Tourisme: drag to turn ---------- */
-function initGT() {
+/* ---------- Van: drag to turn ---------- */
+function initVan() {
   if (!reduced) {
-    gsap.from('.gt__specs > div', { opacity: 0, y: 30, stagger: 0.1, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.gt', start: 'top 30%' } });
+    gsap.from('.van__specs > div', { opacity: 0, y: 30, stagger: 0.1, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.van', start: 'top 30%' } });
   }
 }
 

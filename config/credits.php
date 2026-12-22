@@ -1,12 +1,13 @@
 <?php
 /**
- * Photos that legally require attribution (Creative Commons BY / BY-SA).
- * Rendered on the legal notice page. Remove an entry when you stop using that photo.
+ * Photos and 3D models that legally require attribution (Creative Commons BY / BY-SA).
+ * Rendered on the legal notice page. Remove an entry when you stop using that item.
  * Mixkit videos, the self-hosted fonts (SIL OFL) and our own content need no public credit.
  */
 declare(strict_types=1);
 
 return [
+    ['title' => 'Mercedes Benz V Class (3D model)',    'author' => 'Mona x Supercars (Car2022)', 'licence' => 'CC BY 4.0', 'source' => 'https://sketchfab.com/3d-models/mercedes-benz-v-class-61583f5c172f4e25a963e52e1e67c11a'],
     ['title' => 'Nice from Castle Hill',               'author' => 'Spike',              'licence' => 'CC BY-SA 4.0', 'source' => 'https://commons.wikimedia.org/wiki/File:Nice_from_Castle_Hill_01.jpg'],
     ['title' => 'Cannes – Boulevard de la Croisette',  'author' => 'Txllxt TxllxT',      'licence' => 'CC BY-SA 4.0', 'source' => 'https://commons.wikimedia.org/wiki/File:Cannes_-_Boulevard_de_la_Croisette_-_View_ESE.jpg'],
     ['title' => 'Cannes from Suquet Tower',            'author' => 'Spike',              'licence' => 'CC BY-SA 4.0', 'source' => 'https://commons.wikimedia.org/wiki/File:Cannes_from_Suquet_Tower_03.jpg'],

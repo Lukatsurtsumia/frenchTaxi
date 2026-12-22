@@ -254,7 +254,7 @@ export function initBooking(form, cfg) {
     go(5);
   }
 
-  /* ---------- Public API (used by route links, fleet rows, GT button) ---------- */
+  /* ---------- Public API (used by route links, fleet rows, van button) ---------- */
   setMode('transfer');
   go(1);
 

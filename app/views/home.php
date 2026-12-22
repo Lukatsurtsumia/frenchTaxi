@@ -20,7 +20,7 @@
     'provider' => ['@type' => 'LocalBusiness', 'name' => site('brand'), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Nice', 'addressCountry' => 'FR']],
   ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 
-  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'models' => ['hero' => ['src' => asset('assets/models/tucson.car'), 'shadow' => asset('assets/models/tucson_ao.png')], 'gt' => ['src' => asset('assets/models/mercedes-s.car'), 'shadow' => asset('assets/models/mercedes-s_ao.png')]], 't' => tr('js'), 'whatsapp' => site('contact.whatsapp'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
+  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'models' => ['hero' => ['src' => asset('assets/models/tucson.car'), 'shadow' => asset('assets/models/tucson_ao.png')], 'van' => ['src' => asset('assets/models/van.glb'), 'shadow' => asset('assets/models/van_ao.png')]], 't' => tr('js'), 'whatsapp' => site('contact.whatsapp'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
 </head>
 <body class="is-loading">
 <?php require __DIR__ . '/partials/demo-badge.php'; ?>
@@ -39,7 +39,7 @@
     <div class="loader__panel loader__panel--bottom"></div>
   </div>
 
-  <!-- ░░ Persistent WebGL stage (hero + Grand Tourisme) ░░ -->
+  <!-- ░░ Persistent WebGL stage (hero + van) ░░ -->
   <div class="stage" aria-hidden="true">
     <canvas id="gl"></canvas>
     <div class="stage__vignette"></div>
@@ -279,7 +279,7 @@
           <article class="fcar" data-class="business" data-cursor="hover">
             <div class="fcar__n mono">01</div>
             <div class="fcar__name"><h3>Business</h3><p class="mono muted"><?= t('fleet.business_model') ?></p></div>
-            <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M382 92 L327 92 A22 22 0 0 0 283 92 L117 92 A22 22 0 0 0 73 92 L24 92 Q16 92 16 84 L17 74 Q18 64 32 61 L96 55 Q140 30 188 28 L240 28 Q276 30 304 52 L364 59 Q382 62 384 76 L384 88 Q384 92 382 92 Z M128 54 Q156 38 188 36 L212 36 L212 54 Z M220 36 L238 36 Q266 38 290 54 L220 54 Z"/><circle class="draw" cx="95" cy="92" r="17"/><circle class="draw" cx="305" cy="92" r="17"/></svg>
+            <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M380 92 L331 92 A22 22 0 0 0 287 92 L117 92 A22 22 0 0 0 73 92 L24 92 Q16 92 16 84 L18 68 Q20 58 36 55 L98 48 Q132 24 168 20 L296 18 Q326 20 346 44 L372 52 Q384 56 384 70 L384 88 Q384 92 380 92 Z M126 47 Q150 30 174 28 L208 28 L208 47 Z M218 28 L276 27 L276 47 L218 47 Z M286 27 L294 27 Q314 28 328 45 L286 47 Z"/><circle class="draw" cx="95" cy="92" r="17"/><circle class="draw" cx="309" cy="92" r="17"/></svg>
             <ul class="fcar__specs mono"><li><b>3</b> <?= t('fleet.guests') ?></li><li><b>3</b> <?= t('fleet.bags') ?></li><li><?= t('fleet.from') ?> <b data-class-from="business">€80</b></li></ul>
           </article>
           <article class="fcar" data-class="first" data-cursor="hover">
@@ -294,31 +294,25 @@
             <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M380 92 L331 92 A22 22 0 0 0 287 92 L117 92 A22 22 0 0 0 73 92 L22 92 Q16 92 16 86 L16 62 Q16 50 30 46 L64 34 Q78 18 104 16 L366 16 Q382 16 382 30 L382 88 Q382 92 380 92 Z M76 44 Q88 26 106 24 L150 24 L150 44 Z M160 24 L230 24 L230 44 L160 44 Z M240 24 L310 24 L310 44 L240 44 Z M320 24 L370 24 L370 44 L320 44 Z"/><circle class="draw" cx="95" cy="92" r="17"/><circle class="draw" cx="309" cy="92" r="17"/></svg>
             <ul class="fcar__specs mono"><li><b>7</b> <?= t('fleet.guests') ?></li><li><b>7</b> <?= t('fleet.bags') ?></li><li><?= t('fleet.from') ?> <b data-class-from="van">€100</b></li></ul>
           </article>
-          <article class="fcar" data-class="gt" data-cursor="hover">
-            <div class="fcar__n mono">04</div>
-            <div class="fcar__name"><h3>Grand Tourisme</h3><p class="mono muted"><?= t('fleet.gt_model') ?></p></div>
-            <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M384 92 L335 92 A22 22 0 0 0 291 92 L111 92 A22 22 0 0 0 67 92 L22 92 Q12 92 12 84 Q12 74 26 70 L96 62 Q150 36 206 34 Q252 34 290 54 L362 64 Q386 68 388 82 L388 88 Q388 92 384 92 Z M140 60 Q172 42 206 41 Q234 41 256 54 L240 60 Z"/><circle class="draw" cx="89" cy="92" r="17"/><circle class="draw" cx="313" cy="92" r="17"/></svg>
-            <ul class="fcar__specs mono"><li><b>1</b> <?= t('fleet.guest') ?></li><li><b>1</b> <?= t('fleet.bag') ?></li><li><?= t('fleet.from') ?> <b data-class-from="gt">€490</b></li></ul>
-          </article>
         </div>
       </div>
     </section>
 
-    <!-- ░░ 05 · Grand Tourisme — 3D showcase (stage visible) ░░ -->
-    <section class="gt" id="grand-tourisme" data-stage="gt">
-      <div class="gt__pin">
-        <div class="gt__copy">
-          <p class="eyebrow mono"><span class="eyebrow__line"></span>Signature · Grand Tourisme</p>
-          <h2 class="h2"><?= t('gt.title') ?></h2>
-          <p class="gt__lede"><?= t('gt.lede') ?></p>
-          <a href="#reserve" class="btn btn--gold magnetic" data-cursor="hover" data-pick-class="gt"><span><?= t('gt.cta') ?></span></a>
+    <!-- ░░ 05 · Van — 3D showcase (stage visible) ░░ -->
+    <section class="van" id="van" data-stage="van">
+      <div class="van__pin">
+        <div class="van__copy">
+          <p class="eyebrow mono"><span class="eyebrow__line"></span><?= t('van.eyebrow') ?></p>
+          <h2 class="h2"><?= t('van.title') ?></h2>
+          <p class="van__lede"><?= t('van.lede') ?></p>
+          <a href="#reserve" class="btn btn--gold magnetic" data-cursor="hover" data-pick-class="van"><span><?= t('van.cta') ?></span></a>
         </div>
-        <div class="gt__specs mono" aria-label="<?= t('gt.specs') ?>">
-          <div><span><?= t('gt.engine') ?></span><b>6.0 L V12</b></div>
-          <div><span>0–100</span><b>4.3 s</b></div>
-          <div><span><?= t('gt.hourly') ?></span><b data-class-hourly="gt">€290</b></div>
+        <div class="van__specs mono" aria-label="<?= t('van.specs') ?>">
+          <div><span><?= t('fleet.guests') ?></span><b>7</b></div>
+          <div><span><?= t('fleet.bags') ?></span><b>7</b></div>
+          <div><span><?= t('van.hourly') ?></span><b data-class-hourly="van">€105</b></div>
         </div>
-        <div class="gt__hint mono" aria-hidden="true"><span class="gt__hint-ico"></span><?= t('gt.drag') ?></div>
+        <div class="van__hint mono" aria-hidden="true"><span class="van__hint-ico"></span><?= t('van.drag') ?></div>
       </div>
     </section>
 

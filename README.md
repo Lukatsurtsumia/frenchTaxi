@@ -66,7 +66,7 @@ public/
 
 ## What's in it
 
-- **One persistent WebGL stage.** The same car appears in the hero, then again in the *Grand Tourisme* section in a new pose, so the page reads as one continuous scene. Opaque sections pass over the stage like curtains. Rendering pauses when the stage isn't visible.
+- **One persistent WebGL stage.** The Hyundai Tucson appears in the hero, then the Mercedes van in its own section, so the page reads as one continuous scene. Opaque sections pass over the stage like curtains. Rendering pauses when the stage isn't visible.
 - **Studio lighting without HDR files.** Emissive softboxes are baked into a PMREM environment, which gives the crisp highlight lines on the paint. The floor has a mirrored-twin reflection, a gold turntable ring and drifting dust particles.
 - **Interaction.** Drag to orbit, an instant fixed-fare quote in the hero that hands the route to the booking form, a sticky "Book" bar on phones, and a scroll-driven camera path (front ¾ → nose → side profile → rear ¾).
 - **Phones.** The camera distance and height are computed from the real layout (header bottom to the first line of hero text), so the whole car fits on every screen from 320 px wide up, and re-frames when the phone rotates or the window is resized. Short phones get a smaller headline and one button.
@@ -121,7 +121,7 @@ Almost everything is in **`config/site.php`** (every placeholder there is marked
 | Number of languages the chauffeurs speak | `config/site.php` → `languages_spoken` |
 | Guest reviews | Hidden (`show_reviews => false`). Put **real** reviews in `lang/*.php` → `voices.items`, then switch it on. Invented reviews are illegal in France. |
 | Legal texts | `lang/*.php` → `legal`, `privacy`, `terms`. Have a lawyer check them. |
-| **3D car models** | Hero: `tucson.car` (Hyundai Tucson GT). Grand Tourisme: `mercedes-s.car` (Mercedes-Benz S65 AMG W222). Both free on CGTrader, Royalty Free licence (no AI use). Packed with `tools/pack-model.mjs`; keep the repository private. |
+| **3D car models** | Hero: `tucson.car` (Hyundai Tucson GT). free on CGTrader, Royalty Free licence (no AI use), packed with `tools/pack-model.mjs`; keep the repository private. Van: `van.glb` (Mercedes-Benz V-Class by "Mona x Supercars" on Sketchfab, CC BY 4.0, shown as the Vito); keep its entry in `config/credits.php`. |
 | Photo credits | Wikimedia Commons, CC BY / CC BY-SA. Attribution is on the legal notice page, generated from `config/credits.php`; keep an entry for every CC photo you use. Videos are Mixkit (free licence). |
 
 ## Recommended next step: Laravel

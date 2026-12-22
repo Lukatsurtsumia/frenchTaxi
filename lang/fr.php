@@ -81,26 +81,22 @@ return [
 
     'fleet' => [
         'eyebrow' => 'La flotte',
-        'title' => "Quatre façons <em>d'arriver.</em>",
+        'title' => "Trois façons <em>d'arriver.</em>",
         'lede' => "Des voitures de moins de deux ans, noir sur noir, Wi-Fi, eau fraîche, chargeurs pour tous les téléphones. Choisies d'abord pour leur silence.",
-        'business_model' => 'Mercedes-Benz Classe E ou similaire',
+        'business_model' => 'Hyundai Tucson',
         'first_model' => 'Mercedes-Benz Classe S ou similaire',
-        'van_model' => 'Mercedes-Benz Classe V salon VIP',
-        'gt_model' => 'Mercedes-AMG S 65 V12, avec chauffeur',
+        'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'passagers',
-        'guest' => 'passager',
         'bags' => 'bagages',
-        'bag' => 'bagage',
         'from' => 'dès',
     ],
 
-    'gt' => [
-        'eyebrow' => 'Signature · Grand Tourisme',
-        'title' => 'Pour les soirées<br>qui méritent <em>un&nbsp;V12.</em>',
-        'lede' => "Une Mercedes-AMG S 65 avec chauffeur pour monter la Moyenne Corniche jusqu'à Èze, ou passer lentement devant la place du Casino. Réservée à l'heure, votre chauffeur au volant.",
-        'cta' => 'Réserver la Grand Tourisme',
+    'van' => [
+        'eyebrow' => 'Van Privé · Mercedes-Benz Vito',
+        'title' => 'De la place<br><em>pour sept.</em>',
+        'lede' => "Un Mercedes-Benz Vito noir avec votre propre chauffeur. Famille, amis ou collègues voyagent ensemble dans une seule voiture, de l'aéroport à la villa ou pour une journée entière sur la côte.",
+        'cta' => 'Réserver le Vito',
         'specs' => 'Caractéristiques',
-        'engine' => 'Moteur',
         'hourly' => "À l'heure",
         'drag' => 'Glissez pour tourner',
     ],
@@ -224,8 +220,8 @@ return [
     ],
 
     'credits' => [
-        'title' => 'Crédits photos',
-        'intro' => 'Certaines photographies de ce site sont publiées sous licence Creative Commons. Elles ont été recadrées et étalonnées pour le site.',
+        'title' => 'Crédits photos et modèle 3D',
+        'intro' => 'Certaines photographies et un modèle 3D de ce site sont publiés sous licence Creative Commons. Les photographies ont été recadrées et étalonnées ; le modèle 3D a été simplifié et ses matériaux modifiés.',
         'source' => 'Source',
     ],
 
@@ -250,7 +246,6 @@ return [
         'fixed_fare' => 'prix fixe',
         'from' => 'dès',
         'complimentary' => 'offert',
-        'guest' => 'passager', 'guests' => 'passagers', 'bag' => 'bagage', 'bags' => 'bagages',
         'err_same' => 'Le départ et la destination doivent être différents.',
         'err_date' => 'Choisissez une date.',
         'err_lead' => "Merci de réserver au moins 2 heures à l'avance — ou appelez la conciergerie pour une prise en charge immédiate.",
@@ -320,7 +315,7 @@ return [
 <h2>Hébergement</h2>
 <p>{site:host.name}<br>{site:host.address}<br>{site:host.phone}</p>
 <h2>Propriété intellectuelle</h2>
-<p>Les textes, la mise en page et le logo de ce site appartiennent à {site:company.legal_name}. Les photographies sont utilisées selon les licences indiquées dans les « Crédits photos » ci-dessous ; les vidéos selon la licence Mixkit.</p>
+<p>Les textes, la mise en page et le logo de ce site appartiennent à {site:company.legal_name}. Les photographies sont utilisées selon les licences indiquées dans les « Crédits photos et modèle 3D » ci-dessous ; les vidéos selon la licence Mixkit.</p>
 <h2>Médiation de la consommation</h2>
 <p>En cas de litige, vous pouvez recourir gratuitement au médiateur de la consommation : {site:company.mediator}.</p>
 HTML,

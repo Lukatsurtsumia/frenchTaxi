@@ -4,6 +4,7 @@ Options -Indexes
 <IfModule mod_mime.c>
   # Packed 3D models (tools/pack-model.mjs)
   AddType application/octet-stream .car
+  AddType model/gltf-binary .glb
   AddType application/wasm .wasm
   AddType image/webp .webp
   AddType font/woff2 .woff2
@@ -25,6 +26,7 @@ Options -Indexes
   ExpiresByType video/mp4                "access plus 1 year"
   ExpiresByType font/woff2               "access plus 1 year"
   ExpiresByType application/octet-stream "access plus 1 year"
+  ExpiresByType model/gltf-binary        "access plus 1 year"
   ExpiresByType application/wasm         "access plus 1 year"
 </IfModule>
 

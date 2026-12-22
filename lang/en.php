@@ -82,26 +82,22 @@ return [
 
     'fleet' => [
         'eyebrow' => 'The fleet',
-        'title' => 'Four ways to <em>arrive.</em>',
+        'title' => 'Three ways to <em>arrive.</em>',
         'lede' => 'Every car under two years old, black on black, Wi-Fi, chilled water, chargers for every phone. Chosen for silence first.',
-        'business_model' => 'Mercedes-Benz E-Class or similar',
+        'business_model' => 'Hyundai Tucson',
         'first_model' => 'Mercedes-Benz S-Class or similar',
-        'van_model' => 'Mercedes-Benz V-Class VIP lounge',
-        'gt_model' => 'Mercedes-AMG S 65 V12, chauffeured',
+        'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'guests',
-        'guest' => 'guest',
         'bags' => 'bags',
-        'bag' => 'bag',
         'from' => 'from',
     ],
 
-    'gt' => [
-        'eyebrow' => 'Signature · Grand Tourisme',
-        'title' => 'For the evenings<br>that deserve <em>a&nbsp;V12.</em>',
-        'lede' => 'A chauffeured Mercedes-AMG S 65 for the drive up the Moyenne Corniche to Èze, or a slow pass along Casino Square. Booked by the hour, with your chauffeur at the wheel.',
-        'cta' => 'Reserve the Grand Tourisme',
+    'van' => [
+        'eyebrow' => 'Van Privé · Mercedes-Benz Vito',
+        'title' => 'Room<br><em>for seven.</em>',
+        'lede' => 'A black Mercedes-Benz Vito with your own chauffeur. Family, friends or colleagues travel together in one car, from the airport to the villa or for a whole day along the coast.',
+        'cta' => 'Reserve the Vito',
         'specs' => 'Specifications',
-        'engine' => 'Engine',
         'hourly' => 'Hourly',
         'drag' => 'Drag to turn',
     ],
@@ -226,8 +222,8 @@ return [
     ],
 
     'credits' => [
-        'title' => 'Photo credits',
-        'intro' => 'Some photographs on this site are published under Creative Commons licences. They were resized and colour-graded for the site.',
+        'title' => 'Photo and 3D model credits',
+        'intro' => 'Some photographs and one 3D model on this site are published under Creative Commons licences. The photographs were resized and colour-graded, and the 3D model was simplified and its materials changed.',
         'source' => 'Source',
     ],
 
@@ -253,7 +249,6 @@ return [
         'fixed_fare' => 'fixed fare',
         'from' => 'from',
         'complimentary' => 'complimentary',
-        'guest' => 'guest', 'guests' => 'guests', 'bag' => 'bag', 'bags' => 'bags',
         'err_same' => 'Pickup and destination must differ.',
         'err_date' => 'Choose a date.',
         'err_lead' => 'Please book at least 2 hours ahead — or call the concierge for immediate pickups.',
@@ -326,7 +321,7 @@ return [
 <h2>Hosting</h2>
 <p>{site:host.name}<br>{site:host.address}<br>{site:host.phone}</p>
 <h2>Intellectual property</h2>
-<p>The texts, design and logo of this site belong to {site:company.legal_name}. Photographs are used under the licences listed under “Photo credits” below; videos are used under the Mixkit licence.</p>
+<p>The texts, design and logo of this site belong to {site:company.legal_name}. Photographs are used under the licences listed under “Photo and 3D model credits” below; videos are used under the Mixkit licence.</p>
 <h2>Consumer mediation</h2>
 <p>In the event of a dispute you may contact, free of charge, the consumer mediator: {site:company.mediator}.</p>
 HTML,

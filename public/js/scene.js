@@ -2,8 +2,8 @@
    Noir Azur — WebGL stage
    One persistent scene behind the page. The cars live in a dark studio lit by
    HDR softboxes; scroll position drives a damped camera rig between "hero" and
-   "gt" (Grand Tourisme) poses, and pointer drag orbits the car in the GT pose.
-   The hero car loads with the page; the GT car only when loadGt() is called.
+   "van" poses, and pointer drag orbits the car in the van pose.
+   The hero car loads with the page; the van only when loadVan() is called.
    ========================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -32,14 +32,11 @@ const CARS = {
       tyre: 'tyre', rim: 'rim', disc: 'disc', caliper: 'trim',
     },
   },
-  // Mercedes-Benz S-Class (W222)
-  gt: {
-    length: 4.6,
-    light: 1,
-    materials: {
-      'W222 - Car Color': 'paint', 'W222 - Chrome': 'chrome',
-      'W222 - Glass - Polarized': 'glass', 'W222 - Glass - Tint': 'glass',
-    },
+  // Mercedes-Benz van. Its "skin" (grille, wheels) and "lamp" materials keep their own photo texture.
+  van: {
+    length: 4.7,
+    light: 2.4,
+    materials: { paint: 'paint', glass: 'tint', chrome: 'chrome', trim: 'trim', dark: 'dark', red: 'tailLens' },
   },
 };
 const WHEELS = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
@@ -50,7 +47,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   let isMobile = phoneQuery.matches;
   // Phones: free space (fractions of the viewport height) between the header and the text, per pose.
   // main.js measures it from the real layout, so the car fills that space on every phone size.
-  const frames = { hero: [0.1, 0.4], gt: [0.1, 0.45] };
+  const frames = { hero: [0.1, 0.4], van: [0.1, 0.45] };
 
   /* ---------- Renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -133,7 +130,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     gltf: new GLTFLoader(manager).setDRACOLoader(new DRACOLoader(manager).setDecoderPath(url('js/vendor/draco/'))),
   };
   const materials = createMaterials(isMobile);
-  const cars = { hero: null, gt: null };
+  const cars = { hero: null, van: null };
 
   async function addCar(name) {
     const car = await loadCar(CARS[name], window.APP.models[name], loaders, materials);
@@ -145,11 +142,11 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
 
   await addCar('hero');
 
-  let gtRequest = null;
-  /** Load the Grand Tourisme car. Safe to call repeatedly; a failed download can be retried. */
-  function loadGt() {
-    gtRequest ??= addCar('gt').catch((e) => { gtRequest = null; console.warn('[stage] GT car unavailable', e); });
-    return gtRequest;
+  let vanRequest = null;
+  /** Load the van. Safe to call repeatedly; a failed download can be retried. */
+  function loadVan() {
+    vanRequest ??= addCar('van').catch((e) => { vanRequest = null; console.warn('[stage] van unavailable', e); });
+    return vanRequest;
   }
 
   // One car at a time. A newly shown car starts dark and the lights come up on it.
@@ -186,12 +183,12 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
         ty: 0.5, offX: lerp(-0.02, -0.04, e), offY: lerp(0.1, 0.02, e),
       };
     },
-    gt(q) {
+    van(q) {
       return {
         // front-left ¾ → nose → right-side profile → rear ¾, as the section scrolls
         az: lerp(4.0, 0.9, q) + drag, h: lerp(1.7, 0.8, q),
         r: lerp(9.2, 8.4, Math.sin(q * Math.PI)), ty: 0.5, offX: -0.19, offY: 0.03,
-        ...(isMobile ? { offX: 0, ...phoneFraming(frames.gt, 1) } : {}),
+        ...(isMobile ? { offX: 0, ...phoneFraming(frames.van, 1) } : {}),
       };
     },
   };
@@ -312,7 +309,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   renderer.compile(scene, camera);
 
   return {
-    start, stop, setMode, loadGt, setFrames, bindDrag,
+    start, stop, setMode, loadVan, setFrames, bindDrag,
     get running() { return running; },
     setExposure(v) { exposure = v; },
     get exposure() { return exposure; },
@@ -391,8 +388,9 @@ async function loadCar({ length, materials: names }, { src, shadow: shadowSrc },
   return { rig, wheels };
 }
 
-/** Undo tools/pack-model.mjs (same key). */
+/** Undo tools/pack-model.mjs (same key). Plain .glb files pass through untouched. */
 function unpack(buffer) {
+  if (new TextDecoder().decode(new Uint8Array(buffer, 0, 4)) === 'glTF') return buffer;
   const KEY = [0x5a, 0xc3, 0x17, 0x9e, 0x64, 0xb1, 0x2d];
   const bytes = new Uint8Array(buffer);
   for (let i = 0; i < bytes.length; i++) bytes[i] ^= KEY[i % KEY.length];
