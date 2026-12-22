@@ -1,0 +1,33 @@
+{
+  "currency": "EUR",
+  "roadFactor": 1.42,
+  "roundTo": 5,
+  "nightSurcharge": { "from": 22, "to": 6, "rate": 0.15 },
+  "hourly": { "minHours": 3, "maxHours": 12 },
+  "locations": [
+    { "id": "nce",          "name": "Nice Côte d'Azur Airport",  "short": "NCE Airport",   "group": "Airports & heliports", "lat": 43.6584, "lng": 7.2159, "fr": { "name": "Aéroport Nice Côte d'Azur", "short": "Aéroport NCE" } },
+    { "id": "ceq",          "name": "Cannes-Mandelieu Airport",  "short": "CEQ Airport",   "group": "Airports & heliports", "lat": 43.5420, "lng": 6.9534, "fr": { "name": "Aéroport Cannes-Mandelieu", "short": "Aéroport CEQ" } },
+    { "id": "heliport",     "name": "Monaco Heliport",           "short": "Heliport MC",   "group": "Airports & heliports", "lat": 43.7266, "lng": 7.4189, "fr": { "name": "Héliport de Monaco", "short": "Héliport MC" } },
+    { "id": "nice",         "name": "Nice — Promenade des Anglais", "short": "Nice",       "group": "Riviera",              "lat": 43.6961, "lng": 7.2718 },
+    { "id": "monaco",       "name": "Monaco — Monte-Carlo",      "short": "Monte-Carlo",   "group": "Riviera",              "lat": 43.7398, "lng": 7.4272 },
+    { "id": "cannes",       "name": "Cannes — La Croisette",     "short": "Cannes",        "group": "Riviera",              "lat": 43.5513, "lng": 7.0128 },
+    { "id": "antibes",      "name": "Antibes · Juan-les-Pins",   "short": "Antibes",       "group": "Riviera",              "lat": 43.5804, "lng": 7.1251 },
+    { "id": "villefranche", "name": "Villefranche-sur-Mer",      "short": "Villefranche",  "group": "Riviera",              "lat": 43.7040, "lng": 7.3110 },
+    { "id": "capferrat",    "name": "Saint-Jean-Cap-Ferrat",     "short": "Cap-Ferrat",    "group": "Riviera",              "lat": 43.6840, "lng": 7.3330 },
+    { "id": "eze",          "name": "Èze Village",               "short": "Èze",           "group": "Riviera",              "lat": 43.7280, "lng": 7.3618 },
+    { "id": "menton",       "name": "Menton",                    "short": "Menton",        "group": "Riviera",              "lat": 43.7747, "lng": 7.4975 },
+    { "id": "mougins",      "name": "Mougins",                   "short": "Mougins",       "group": "Riviera",              "lat": 43.6000, "lng": 6.9950 },
+    { "id": "sttropez",     "name": "Saint-Tropez",              "short": "Saint-Tropez",  "group": "Riviera",              "lat": 43.2727, "lng": 6.6406, "detour": 40 }
+  ],
+  "classes": [
+    { "id": "business", "name": "Business",        "model": "Mercedes-Benz E-Class or similar",   "pax": 3, "bags": 3, "base": 45,  "perKm": 2.6, "min": 80,  "hourly": 85, "fr": { "model": "Mercedes-Benz Classe E ou similaire" }  },
+    { "id": "first",    "name": "First",           "model": "Mercedes-Benz S-Class or similar",   "pax": 3, "bags": 3, "base": 70,  "perKm": 3.6, "min": 120, "hourly": 125, "fr": { "model": "Mercedes-Benz Classe S ou similaire" } },
+    { "id": "van",      "name": "Van Privé",       "model": "Mercedes-Benz V-Class VIP lounge",   "pax": 7, "bags": 7, "base": 55,  "perKm": 3.0, "min": 100, "hourly": 105, "fr": { "model": "Mercedes-Benz Classe V salon VIP" } },
+    { "id": "gt",       "name": "Grand Tourisme",  "model": "Mercedes-AMG S 65 V12, chauffeured", "pax": 1, "bags": 1, "base": 300, "perKm": 7.0, "min": 490, "hourly": 290, "fr": { "model": "Mercedes-AMG S 65 V12, avec chauffeur" } }
+  ],
+  "extras": [
+    { "id": "champagne", "name": "Champagne on board",  "price": 45, "fr": { "name": "Champagne à bord" } },
+    { "id": "stop",      "name": "Additional stop",     "price": 35, "fr": { "name": "Arrêt supplémentaire" } },
+    { "id": "childseat", "name": "Child seat",          "price": 0, "fr": { "name": "Siège enfant" }  }
+  ]
+}

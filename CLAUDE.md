@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Noir Azur: a single-page luxury chauffeur site (Nice / Cannes / Monaco) with a Three.js car stage, GSAP scroll choreography, and a booking flow backed by two small PHP endpoints. No framework, no build step, no Composer. `bash tests/smoke.sh` is the test suite (PHP lint, EN/FR key parity, every route, one booking); CI runs it.
+
+## Running
+
+```bash
+php -S localhost:8000 -t public public/index.php   # from the project root; EN http://localhost:8000/, FR http://localhost:8000/fr/
+```
+
+The router argument (`public/index.php`) is required: pages are rendered by the front controller, and it hands real files back to the built-in server. `npm run dev` (dev.js) already passes it. PHP 8.1+ is required (`never` return type, `strict_types`).
+
+Exercise the booking endpoint directly:
+
+```bash
+curl -s -X POST localhost:8000/api/book.php -H 'Content-Type: application/json' \
+  -d '{"mode":"transfer","from":"nce","to":"monaco","cls":"business","date":"2027-06-01","time":"10:00","pax":2,"bags":1,"name":"Test","phone":"+33600000000","email":"t@example.com","terms":true}'
+```
+
+Successful requests append to `storage/bookings.jsonl`; repeated testing will hit the file-based rate limit (6 requests / 10 min per IP, state in `storage/ratelimit.json`; delete it to reset).
+
+## Layout and boundaries
+
+- Only `public/` is web-facing. `config/` and `storage/` sit outside the web root (Laravel-style). `storage/.htaccess` denies access as a second guard, and `storage/.gitignore` ignores everything except itself and `.htaccess`.
+- `public/js/vendor/` holds self-hosted, pinned third-party code (three r171, GSAP 3 + ScrollTrigger, Lenis, Draco decoder). Do not edit it, and do not switch to CDNs.
+
+## Pages and languages
+
+`public/index.php` maps the URL to a page and language with `match_route()` (routes in `ROUTES`, `app/bootstrap.php`) and renders `app/views/home.php` or `app/views/page.php`. Every visible string is a key in `lang/en.php` and `lang/fr.php`; keep the two files' keys identical. `t()` does not escape the string itself (it's ours and may contain markup) but does escape `{vars}` unless the var name ends in `_html`. Business details (contact, legal, mail) come from `config/site.php` via `site()`; never hard-code them in views or JS. Front-end JS gets `window.APP = {base, lang, t, whatsapp}` and uses `js/i18n.js` (`t()`, `url()` for root-relative paths so `/fr/` works). Localised names in `pricing.json` sit in an `fr` object per item; `localize()` / `$local()` pick them.
+
+## Architecture
+
+**Pricing has one source of truth and two implementations.** `config/pricing.json` defines locations (lat/lng, optional `detour` km), vehicle classes, rates, extras, night surcharge and rounding. The browser fetches it via `public/api/pricing.php`. The fare formula is implemented twice and must stay identical:
+- `public/js/pricing.js` `quote()` gives the live client quote.
+- `public/api/book.php` re-computes the fare authoritatively on submit. The client's `quotedTotal` is only stored as `clientQuoted` for mismatch detection.
+
+Formula: km = haversine × `roadFactor` + detours; fare = `max(min, base + km × perKm)` (or `hourly × hours`, clamped to min/max hours); night surcharge applies when the pickup hour is ≥ `from` or < `to`; `(fare + night)` is rounded up to `roundTo`, then extras are added. Any change to one implementation must be mirrored in the other.
+
+**Phone framing.** On ≤760 px `main.js` measures the free band between the header and the hero/GT text and passes it to `stage.setFrames()`; `scene.js` `phoneFraming()` derives camera distance and vertical offset from it. Don't hard-code phone camera distances.
+
+**Front-end module graph.** `app/views/home.php` loads GSAP, ScrollTrigger and Lenis as globals (classic scripts), defines an import map for `three` / `three/addons/`, then loads `js/main.js` as a module.
+- `main.js` orchestrates: Lenis smooth scroll feeds ScrollTrigger; it boots the preloader, creates the stage, loads pricing, and drives all section animations. It honours `prefers-reduced-motion` (no Lenis, no scrubbing).
+- `scene.js` `createStage(canvas)` returns a controller (`start/stop/running`, `setExposure`, `setMode('hero'|'gt', progress)`, `bindDrag(el)`). One persistent WebGL canvas (`#gl`) sits behind the page; `main.js` switches pose by scroll position and stops rendering when the stage is hidden or the tab is backgrounded. Without WebGL2 or on load failure, `main.js` adds `no-webgl` to `<html>` and CSS shows a static photo.
+- `scene.js` loads `assets/models/mercedes-s.glb` (Mercedes-Benz S-Class W222, free CGTrader model under its Royalty Free licence, converted from .blend with Blender, textures resized to WebP, Draco-compressed and decoded with `js/vendor/draco/`) plus a baked contact shadow `mercedes-s_ao.png`. It swaps materials by Blender material name (`W222 - Car Color`, `W222 - Chrome`, `W222 - Glass - *`) and spins the nodes `wheel_fl/fr/rl/rr`. The model nose points to +Z and is turned 180° and scaled to `CAR_LENGTH` in code.
+- `booking.js` `initBooking(form, cfg)` runs the 4-step form with a local `state` object, re-quoting on each change, disabling classes whose `pax`/`bags` capacity is exceeded, and POSTing to `api/book.php`. If the request fails, it offers a pre-filled WhatsApp link.
+
+**book.php pipeline.** Method check, then a 20 KB JSON body cap, then a honeypot (`company_website` returns fake success), then a flock-based rate limit, then validation (known ids, capacity, ≥ 2 h lead time in Europe/Paris, contact fields, `terms`), then pricing, then an append to `bookings.jsonl`, then, when `mail.to` is set in `config/site.php`, a concierge email (English) and a customer copy in the request's `lang`. Responses are `{ok, ref, total, emailed}` or `{ok:false, error}` with appropriate HTTP status codes. Error strings come from `lang/*.php` (`api` section) and are shown to users.
+
+## Placeholders
+
+Placeholders live in `config/site.php` (marked `TODO`, legal ones as `[[...]]`). Real values go in the git-ignored `config/site.local.php`, merged over it by `site()`. Reviews are hidden by `show_reviews`; never enable it with invented reviews. The photo credits on the legal notice page (`config/credits.php`, Wikimedia CC BY/BY-SA) must stay as long as those photos are used.
+
+## Deployment
+
+Apache: DocumentRoot = `public/` (`public/.htaccess` rewrites non-file requests to `index.php` and sets MIME types for `.glb`/`.wasm`, caching, compression and security headers). Nginx: `root …/public`, `try_files $uri $uri/ /index.php?$query_string`, PHP via php-fpm, and serve `.glb` as `model/gltf-binary` and `.wasm` as `application/wasm`. The README describes a planned Laravel migration path.

@@ -1,0 +1,44 @@
+# Noir Azur — Apache (shared hosting). Point the vhost DocumentRoot at /public.
+Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+  AddType application/wasm .wasm
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/wasm text/plain application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Code: short cache, cheap to revalidate (ES module imports are not versioned)
+  ExpiresByType text/css                 "access plus 1 day"
+  ExpiresByType text/javascript          "access plus 1 day"
+  ExpiresByType application/javascript   "access plus 1 day"
+  # Media rarely changes; asset() adds ?v= so a replaced file gets a new URL anyway
+  ExpiresByType image/webp               "access plus 1 year"
+  ExpiresByType image/png                "access plus 1 year"
+  ExpiresByType video/mp4                "access plus 1 year"
+  ExpiresByType font/woff2               "access plus 1 year"
+  ExpiresByType model/gltf-binary        "access plus 1 year"
+  ExpiresByType application/wasm         "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Pages (/, /fr/, /legal, /fr/mentions-legales, …) are rendered by index.php
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L]
+</IfModule>

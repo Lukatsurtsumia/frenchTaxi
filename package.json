@@ -1,0 +1,12 @@
+{
+  "name": "noir-azur",
+  "private": true,
+  "description": "Noir Azur — private chauffeur site (Nice · Cannes · Monaco)",
+  "scripts": {
+    "dev": "node dev.js",
+    "start": "node dev.js"
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.3"
+  }
+}

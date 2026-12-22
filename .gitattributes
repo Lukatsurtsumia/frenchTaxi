@@ -1,0 +1,14 @@
+# Same line endings on Windows, WSL and the server
+* text=auto eol=lf
+
+# Binary assets: never touch them
+*.glb    binary
+*.png    binary
+*.jpg    binary
+*.webp   binary
+*.mp4    binary
+*.woff2  binary
+*.wasm   binary
+
+# Vendored, minified third-party code: keep it out of diffs and language stats
+public/js/vendor/** -diff linguist-vendored

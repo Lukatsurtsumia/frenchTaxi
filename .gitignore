@@ -1,0 +1,24 @@
+# Dependencies (npm run dev only)
+node_modules/
+
+# Real business settings for a server: copy config/site.local.example.php
+config/site.local.php
+
+# Runtime data (bookings contain customers' personal data, never commit them)
+storage/*
+!storage/.gitignore
+!storage/.htaccess
+
+# Local leftovers
+_to_delete/
+*.log
+.env
+.env.*
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

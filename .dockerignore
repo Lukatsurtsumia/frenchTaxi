@@ -1,0 +1,16 @@
+Dockerfile
+docker-compose.yml
+.dockerignore
+.git
+.gitignore
+.gitattributes
+.editorconfig
+storage/*.jsonl
+storage/ratelimit.json
+*.md
+node_modules/
+_to_delete/
+dev.js
+package.json
+package-lock.json
+config/site.local.example.php

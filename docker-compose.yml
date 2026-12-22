@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    container_name: noir-azur-web
+    ports:
+      - "8090:80"          # http://localhost:8090 — 8090 checked free on host
+    volumes:
+      - bookings:/var/www/app/storage   # bookings survive rebuilds
+    restart: unless-stopped
+
+volumes:
+  bookings:
