@@ -1,4 +1,4 @@
-# Noir Azur — Private Chauffeur · Nice · Cannes · Monaco
+# French Taxi — Private Chauffeur · Nice · Cannes · Monaco
 
 A luxury chauffeur website for the Côte d'Azur. It has a real-time 3D car stage, cinematic scroll choreography and a 4-step booking flow with fixed fares that the server re-prices.
 
