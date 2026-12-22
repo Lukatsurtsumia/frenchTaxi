@@ -255,6 +255,9 @@ function initStageScroll() {
     onToggle: (s) => { gtOn = s.isActive; $('.stage').classList.toggle('is-gt', s.isActive); sync(); },
   });
 
+  // The GT car downloads only for visitors who scroll towards it (about two screens before the section)
+  ScrollTrigger.create({ trigger: '.gt', start: 'top 300%', once: true, onEnter: () => stage.loadGt() });
+
   // Phones: tell the stage how much room the text leaves for the car (header bottom → first line of text)
   const measure = () => {
     const vh = innerHeight, top = ($('.header')?.getBoundingClientRect().bottom ?? 60) / vh;

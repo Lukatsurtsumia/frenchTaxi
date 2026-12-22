@@ -1,8 +1,9 @@
 /* ==========================================================================
    Noir Azur — WebGL stage
-   One persistent scene behind the page. The car lives in a dark studio lit by
+   One persistent scene behind the page. The cars live in a dark studio lit by
    HDR softboxes; scroll position drives a damped camera rig between "hero" and
    "gt" (Grand Tourisme) poses, and pointer drag orbits the car in the GT pose.
+   The hero car loads with the page; the GT car only when loadGt() is called.
    ========================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -16,7 +17,32 @@ const ease = (t) => 1 - Math.pow(1 - t, 3);
 
 // Rough on-screen size of the car seen from ¾, in metres (used to frame it on phones)
 const CAR_SPAN = 4.6, CAR_HEIGHT = 2.5;   // height includes the floor reflection
-const CAR_LENGTH = 4.6;                   // the model is scaled to this length (real S-Class: 5.3 m)
+
+/* The cars. `light`: strength of the studio lights on this car. `length`: the model is scaled to this many metres, to suit the camera poses rather than real life.
+   `materials`: model material name → one of our shared materials (see createMaterials); others keep their own.
+   Both models have their nose towards +Z and wheel nodes named wheel_fl / fr / rl / rr. */
+const CARS = {
+  // Hyundai Tucson
+  hero: {
+    length: 4.35,
+    light: 2.4,                             // tall and almost chrome-free: needs more light to read as black, not as a hole
+    materials: {
+      paint: 'paint', gloss: 'gloss', trim: 'trim', dark: 'dark', interior: 'dark', chrome: 'chrome', glass: 'tint',
+      lens: 'lens', drl: 'drl', tail_glow: 'tailGlow', tail_lens: 'tailLens',
+      tyre: 'tyre', rim: 'rim', disc: 'disc', caliper: 'trim',
+    },
+  },
+  // Mercedes-Benz S-Class (W222)
+  gt: {
+    length: 4.6,
+    light: 1,
+    materials: {
+      'W222 - Car Color': 'paint', 'W222 - Chrome': 'chrome',
+      'W222 - Glass - Polarized': 'glass', 'W222 - Glass - Tint': 'glass',
+    },
+  },
+};
+const WHEELS = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
 
 export async function createStage(canvas, { onProgress = () => {} } = {}) {
   // Re-evaluated on every resize, so rotating a phone or resizing a window re-frames the car
@@ -98,74 +124,48 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   const dust = makeDust(isMobile ? 160 : 320);
   scene.add(dust);
 
-  /* ---------- Car ---------- */
+  /* ---------- Cars ---------- */
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_url, loaded, total) => onProgress(loaded / total);
-
-  const draco = new DRACOLoader(manager).setDecoderPath(url('js/vendor/draco/'));
-  const loader = new GLTFLoader(manager).setDRACOLoader(draco);
-
-  const paint = new THREE.MeshPhysicalMaterial({
-    color: '#060607', metalness: 1.0, roughness: 0.42,
-    clearcoat: 1.0, clearcoatRoughness: 0.03,
-  });
-  const chrome = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1.0, roughness: 0.18 });
-  // Transmission costs a second scene pass — phones get a tinted, reflective glass instead
-  const glass = isMobile
-    ? new THREE.MeshPhysicalMaterial({ color: '#0a0b0d', metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.55 })
-    : new THREE.MeshPhysicalMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1.0 });
-
-  const [gltf, aoTex] = await Promise.all([
-    loader.loadAsync(window.APP?.model ?? url('assets/models/mercedes-s.glb')),
-    new THREE.TextureLoader(manager).loadAsync(window.APP?.modelAo ?? url('assets/models/mercedes-s_ao.png')),
-  ]);
-
-  // Mercedes-Benz S-Class (W222), nose towards +Z. Our own paint, chrome and glass replace the
-  // model's Blender materials (matched by material name); the rest keep their exported values.
-  const car = new THREE.Group();
-  car.add(...gltf.scene.children);
-  const materialFor = {
-    'W222 - Car Color': paint,
-    'W222 - Chrome': chrome,
-    'W222 - Glass - Polarized': glass,
-    'W222 - Glass - Tint': glass,
+  const loaders = {
+    file: new THREE.FileLoader(manager).setResponseType('arraybuffer'),
+    texture: new THREE.TextureLoader(manager),
+    gltf: new GLTFLoader(manager).setDRACOLoader(new DRACOLoader(manager).setDecoderPath(url('js/vendor/draco/'))),
   };
-  car.traverse((o) => {
-    if (!o.isMesh) return;
-    o.material = materialFor[o.material.name] ?? o.material;
-  });
-  const wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((n) => car.getObjectByName(n)).filter(Boolean);
+  const materials = createMaterials(isMobile);
+  const cars = { hero: null, gt: null };
 
-  // The S-Class is 5.3 m long; scale it close to the size the camera poses and phone framing are tuned for
-  // and centre it on the turntable.
-  const box = new THREE.Box3().setFromObject(car);
-  const size = box.getSize(new THREE.Vector3());
-  const centre = box.getCenter(new THREE.Vector3());
-  // The model's nose points to +Z; the camera poses were set up for a car facing -Z, so turn it around.
-  car.scale.setScalar(CAR_LENGTH / size.z);
-  car.rotation.y = Math.PI;
-  car.position.set(centre.x, 0, centre.z).multiplyScalar(car.scale.x);
+  async function addCar(name) {
+    const car = await loadCar(CARS[name], window.APP.models[name], loaders, materials);
+    car.rig.visible = false;                  // showCar() reveals the one the current section needs
+    scene.add(car.rig);
+    cars[name] = car;
+    renderer.compile(car.rig, camera, scene); // build its shaders now, not on the first visible frame
+  }
 
-  // Baked contact shadow (3 m × 6 m, centred like the car before scaling)
-  const shadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(3, 6),
-    new THREE.MeshBasicMaterial({ map: aoTex, blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true })
-  );
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.set(centre.x, 0.002, centre.z);
-  shadow.renderOrder = 3;
-  car.add(shadow);
+  await addCar('hero');
 
-  // Mirrored twin under the glossy floor = cheap, convincing reflection
-  const mirror = car.clone();
-  mirror.remove(mirror.children.find((c) => c.geometry === shadow.geometry));
-  mirror.scale.y = -car.scale.y;
-  mirror.renderOrder = 0;
-  const mirrorWheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((n) => mirror.getObjectByName(n)).filter(Boolean);
+  let gtRequest = null;
+  /** Load the Grand Tourisme car. Safe to call repeatedly; a failed download can be retried. */
+  function loadGt() {
+    gtRequest ??= addCar('gt').catch((e) => { gtRequest = null; console.warn('[stage] GT car unavailable', e); });
+    return gtRequest;
+  }
 
-  const carRig = new THREE.Group();
-  carRig.add(car, mirror);
-  scene.add(carRig);
+  // One car at a time. A newly shown car starts dark and the lights come up on it.
+  let exposure = 0;                           // set by the page intro ("lights off" until then)
+  let shown = null, reveal = 1;
+  function showCar(name, dt) {
+    const next = cars[name];
+    if (next !== shown) {
+      if (shown) shown.rig.visible = false;
+      if (next) { next.rig.visible = true; scene.environmentIntensity = CARS[name].light; }
+      reveal = shown === null && name === 'hero' ? 1 : 0;
+      shown = next;
+    }
+    reveal = Math.min(1, reveal + dt / 0.9);
+    renderer.toneMappingExposure = exposure * ease(reveal);
+  }
 
   /* ---------- Camera rig (damped) ---------- */
   // Poses in spherical coords around the car: azimuth (rad), polar height (m), radius (m)
@@ -294,8 +294,8 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     // Wheels: idle crawl in hero, a turn of the wheels when the hero scrolls away
     const spinGoal = mode === 'hero' ? modeT * 9 : 9 + modeT * 6;
     wheelSpin = lerp(wheelSpin, spinGoal, k);
-    for (const wl of wheels) wl.rotation.x = wheelSpin;       // + because the model is turned around
-    for (const wl of mirrorWheels) wl.rotation.x = wheelSpin;
+    showCar(mode, rawDt);
+    for (const wl of shown?.wheels ?? []) wl.rotation.x = wheelSpin;   // + because the model is turned around
 
     ring.rotation.z = t * 0.02;
     ticks.rotation.y = -t * 0.02;
@@ -308,20 +308,96 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   function start() { if (running) return; running = true; clock.getDelta(); frame(); }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
-  // Render one frame so the first paint is ready behind the loader
+  // Build the shaders so the first paint is ready behind the loader
   renderer.compile(scene, camera);
 
   return {
-    start, stop, setMode, setFrames, bindDrag,
+    start, stop, setMode, loadGt, setFrames, bindDrag,
     get running() { return running; },
-    setExposure(v) { renderer.toneMappingExposure = v; },
-    get exposure() { return renderer.toneMappingExposure; },
+    setExposure(v) { exposure = v; },
+    get exposure() { return exposure; },
   };
 }
 
 /* ==========================================================================
    Helpers
    ========================================================================== */
+
+/** Paint, glass, metal… shared by both cars. They replace the materials exported from Blender. */
+function createMaterials(isMobile) {
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  return {
+    paint: phys({ color: '#060607', metalness: 1, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.03 }),
+    chrome: std({ color: '#ffffff', metalness: 1, roughness: 0.18 }),
+    // Transmission costs a second scene pass, so phones get a tinted, reflective glass instead
+    glass: isMobile
+      ? phys({ color: '#0a0b0d', metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.55 })
+      : phys({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1 }),
+    tint: std({ color: '#07080a', metalness: 0.6, roughness: 0.04, transparent: true, opacity: 0.86 }),
+    gloss: std({ color: '#0a0b0d', metalness: 0.6, roughness: 0.16 }),
+    trim: std({ color: '#0d0e10', metalness: 0.2, roughness: 0.5 }),
+    dark: std({ color: '#08080a', metalness: 0, roughness: 0.85 }),
+    lens: std({ color: '#dfe8f2', metalness: 0.3, roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false }),
+    drl: std({ color: '#ffffff', emissive: '#e8f1ff', emissiveIntensity: 3, roughness: 0.4, side: THREE.DoubleSide }),
+    tailGlow: std({ color: '#3a0305', emissive: '#ff1a1a', emissiveIntensity: 1.1, roughness: 0.4, side: THREE.DoubleSide }),
+    tailLens: std({ color: '#4a0508', metalness: 0.3, roughness: 0.08, transparent: true, opacity: 0.6 }),
+    tyre: std({ color: '#0b0b0c', metalness: 0, roughness: 0.82 }),
+    rim: std({ color: '#5b5d62', metalness: 1, roughness: 0.28 }),
+    disc: std({ color: '#77797d', metalness: 1, roughness: 0.4 }),
+  };
+}
+
+/** Load one car with its baked contact shadow and floor reflection. Returns { rig, wheels }. */
+async function loadCar({ length, materials: names }, { src, shadow: shadowSrc }, loaders, materials) {
+  const [gltf, shadowMap] = await Promise.all([
+    loaders.file.loadAsync(src).then((data) => loaders.gltf.parseAsync(unpack(data), '')),
+    loaders.texture.loadAsync(shadowSrc),
+  ]);
+
+  const car = new THREE.Group();
+  car.add(...gltf.scene.children);
+  car.traverse((o) => {
+    if (o.isMesh) o.material = materials[names[o.material.name]] ?? o.material;
+  });
+
+  // Scale to the requested length and centre on the turntable. The camera poses were set up for a car
+  // facing -Z and the models face +Z, so turn it around.
+  const box = new THREE.Box3().setFromObject(car);
+  const size = box.getSize(new THREE.Vector3());
+  const centre = box.getCenter(new THREE.Vector3());
+  car.scale.setScalar(length / size.z);
+  car.rotation.y = Math.PI;
+  car.position.set(centre.x, 0, centre.z).multiplyScalar(car.scale.x);
+
+  // Mirrored twin under the glossy floor = cheap, convincing reflection
+  const mirror = car.clone();
+  mirror.scale.y = -car.scale.y;
+  mirror.renderOrder = 0;
+
+  // Baked contact shadow (3 m × 6 m, centred like the car before scaling)
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(3, 6),
+    new THREE.MeshBasicMaterial({ map: shadowMap, blending: THREE.MultiplyBlending, toneMapped: false, transparent: true, premultipliedAlpha: true })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(centre.x, 0.002, centre.z);
+  shadow.renderOrder = 3;
+  car.add(shadow);
+
+  const rig = new THREE.Group();
+  rig.add(car, mirror);
+  const wheels = [car, mirror].flatMap((c) => WHEELS.map((n) => c.getObjectByName(n))).filter(Boolean);
+  return { rig, wheels };
+}
+
+/** Undo tools/pack-model.mjs (same key). */
+function unpack(buffer) {
+  const KEY = [0x5a, 0xc3, 0x17, 0x9e, 0x64, 0xb1, 0x2d];
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i++) bytes[i] ^= KEY[i % KEY.length];
+  return buffer;
+}
 
 function buildStudioEnvironment(renderer) {
   const env = new THREE.Scene();

@@ -2,7 +2,7 @@
 <html lang="<?= lang() ?>" data-base="<?= e(site('base')) ?>">
 <head>
 <?php require __DIR__ . '/partials/meta.php'; ?>
-  <link rel="preload" href="<?= asset('assets/models/mercedes-s.glb') ?>" as="fetch" crossorigin>
+  <link rel="preload" href="<?= asset('assets/models/tucson.car') ?>" as="fetch" crossorigin>
   <link rel="stylesheet" href="<?= asset('js/vendor/lenis.css') ?>">
 
   <script type="importmap">
@@ -23,7 +23,7 @@
     'provider' => ['@type' => 'LocalBusiness', 'name' => site('brand'), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Nice', 'addressCountry' => 'FR']],
   ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 
-  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'model' => asset('assets/models/mercedes-s.glb'), 'modelAo' => asset('assets/models/mercedes-s_ao.png'), 't' => tr('js'), 'whatsapp' => site('contact.whatsapp'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
+  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'models' => ['hero' => ['src' => asset('assets/models/tucson.car'), 'shadow' => asset('assets/models/tucson_ao.png')], 'gt' => ['src' => asset('assets/models/mercedes-s.car'), 'shadow' => asset('assets/models/mercedes-s_ao.png')]], 't' => tr('js'), 'whatsapp' => site('contact.whatsapp'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
 </head>
 <body class="is-loading">
 <?php require __DIR__ . '/partials/demo-badge.php'; ?>

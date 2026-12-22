@@ -61,7 +61,7 @@ public/
   js/vendor/              ← three r171, GSAP 3, Lenis, Draco decoder (self-hosted, no CDN)
   api/book.php            ← validates, re-prices, rate-limits, stores, optional email
   api/pricing.php         ← serves config/pricing.json to the browser
-  assets/                 ← photos (WebP), videos (MP4), 3D model (GLB, Draco)
+  assets/                 ← photos (WebP), videos (MP4), 3D models (Draco, packed)
 ```
 
 ## What's in it
@@ -121,7 +121,7 @@ Almost everything is in **`config/site.php`** (every placeholder there is marked
 | Number of languages the chauffeurs speak | `config/site.php` → `languages_spoken` |
 | Guest reviews | Hidden (`show_reviews => false`). Put **real** reviews in `lang/*.php` → `voices.items`, then switch it on. Invented reviews are illegal in France. |
 | Legal texts | `lang/*.php` → `legal`, `privacy`, `terms`. Have a lawyer check them. |
-| **3D car model** | `public/assets/models/mercedes-s.glb`: free Mercedes-Benz S65 AMG (W222) from CGTrader, Royalty Free licence (no AI use). Done. |
+| **3D car models** | Hero: `tucson.car` (Hyundai Tucson GT). Grand Tourisme: `mercedes-s.car` (Mercedes-Benz S65 AMG W222). Both free on CGTrader, Royalty Free licence (no AI use). Packed with `tools/pack-model.mjs`; keep the repository private. |
 | Photo credits | Wikimedia Commons, CC BY / CC BY-SA. Attribution is on the legal notice page, generated from `config/credits.php`; keep an entry for every CC photo you use. Videos are Mixkit (free licence). |
 
 ## Recommended next step: Laravel
@@ -141,8 +141,8 @@ The front end is framework-free on purpose, so it drops straight into Laravel:
 ## Production notes
 
 - **Apache:** point the DocumentRoot at `public/`; `.htaccess` routes pages to `index.php` (needs `mod_rewrite`) and sets caching, compression and security headers.
-- **Nginx:** use `root …/public;`, `try_files $uri $uri/ /index.php?$query_string;`, with `location ~ \.php$` passed to php-fpm, and serve `.glb` as `model/gltf-binary` and `.wasm` as `application/wasm`.
-- The whole site is about 12 MB of assets. Videos load lazily and play only while visible; the 3D model is 1.7 MB with Draco compression.
+- **Nginx:** use `root …/public;`, `try_files $uri $uri/ /index.php?$query_string;`, with `location ~ \.php$` passed to php-fpm, and serve `.wasm` as `application/wasm`.
+- The whole site is about 12 MB of assets. Videos load lazily and play only while visible; the hero car is about 0.5 MB, and the second car (0.6 MB) loads only near its section.
 
 ## Before pushing to GitHub
 

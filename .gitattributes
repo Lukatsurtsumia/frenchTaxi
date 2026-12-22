@@ -2,6 +2,7 @@
 * text=auto eol=lf
 
 # Binary assets: never touch them
+*.car    binary
 *.glb    binary
 *.png    binary
 *.jpg    binary
