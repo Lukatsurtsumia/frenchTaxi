@@ -363,12 +363,6 @@
             <span class="mono svc__k">Cannes · Monaco</span>
           </article>
           <article class="svc" data-cursor="hover">
-            <div class="svc__ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 5"/></svg></div>
-            <h3><?= t('services.hourly') ?></h3>
-            <p><?= t('services.hourly_text') ?></p>
-            <span class="mono svc__k"><?= t('services.hourly_k', ['price_html' => '<b data-class-hourly="business">€85</b>']) ?></span>
-          </article>
-          <article class="svc" data-cursor="hover">
             <div class="svc__ico"><svg viewBox="0 0 48 48"><path d="M6 36c8-2 12-10 18-10s10 8 18 10M10 26l6-10 6 6 6-12 10 16"/></svg></div>
             <h3><?= t('services.excursions') ?></h3>
             <p><?= t('services.excursions_text') ?></p>
@@ -418,23 +412,14 @@
             <!-- Step 1 — Route -->
             <fieldset class="book__step is-active" data-step="1">
               <legend class="sr-only"><?= t('reserve.step_route') ?></legend>
-              <div class="seg" role="tablist" aria-label="<?= t('reserve.service_type') ?>">
-                <button type="button" class="seg__btn is-active" data-mode="transfer" role="tab" aria-selected="true"><?= t('reserve.transfer') ?></button>
-                <button type="button" class="seg__btn" data-mode="hourly" role="tab" aria-selected="false"><?= t('reserve.by_hour') ?></button>
-                <span class="seg__thumb"></span>
-              </div>
               <div class="field">
                 <label for="b-from"><?= t('reserve.pickup') ?></label>
                 <div class="select"><select id="b-from" name="from" required></select></div>
               </div>
               <button type="button" class="swap" aria-label="<?= t('reserve.swap') ?>" data-cursor="hover"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button>
-              <div class="field" data-only="transfer">
+              <div class="field">
                 <label for="b-to"><?= t('reserve.destination') ?></label>
                 <div class="select"><select id="b-to" name="to" required></select></div>
-              </div>
-              <div class="field" data-only="hourly" hidden>
-                <label for="b-hours"><?= t('reserve.duration') ?></label>
-                <div class="range"><input type="range" id="b-hours" name="hours" min="3" max="12" step="1" value="4"><output for="b-hours"><?= t('reserve.hours_html') ?></output></div>
               </div>
               <div class="book__route-meta mono"><span data-out="distance">—</span><span data-out="duration">—</span></div>
             </fieldset>

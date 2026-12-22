@@ -18,7 +18,7 @@ Exercise the booking endpoint directly:
 
 ```bash
 curl -s -X POST localhost:8000/api/book.php -H 'Content-Type: application/json' \
-  -d '{"mode":"transfer","from":"nce","to":"monaco","cls":"business","date":"2027-06-01","time":"10:00","pax":2,"bags":1,"name":"Test","phone":"+33600000000","email":"t@example.com","terms":true}'
+  -d '{"from":"nce","to":"monaco","cls":"business","date":"2027-06-01","time":"10:00","pax":2,"bags":1,"name":"Test","phone":"+33600000000","email":"t@example.com","terms":true}'
 ```
 
 Successful requests append to `storage/bookings.jsonl`; repeated testing will hit the file-based rate limit (6 requests / 10 min per IP, state in `storage/ratelimit.json`; delete it to reset).
@@ -38,7 +38,7 @@ Successful requests append to `storage/bookings.jsonl`; repeated testing will hi
 - `public/js/pricing.js` `quote()` gives the live client quote.
 - `public/api/book.php` re-computes the fare authoritatively on submit. The client's `quotedTotal` is only stored as `clientQuoted` for mismatch detection.
 
-Formula: km = haversine × `roadFactor` + detours; fare = `max(min, base + km × perKm)` (or `hourly × hours`, clamped to min/max hours); night surcharge applies when the pickup hour is ≥ `from` or < `to`; `(fare + night)` is rounded up to `roundTo`, then extras are added. Any change to one implementation must be mirrored in the other.
+Formula: km = haversine × `roadFactor` + detours; fare = `max(min, base + km × perKm)`; night surcharge applies when the pickup hour is ≥ `from` or < `to`; `(fare + night)` is rounded up to `roundTo`, then extras are added. Any change to one implementation must be mirrored in the other.
 
 **Phone framing.** On ≤760 px `main.js` measures the free band between the header and the hero/van text and passes it to `stage.setFrames()`; `scene.js` `phoneFraming()` derives camera distance and vertical offset from it. Don't hard-code phone camera distances.
 

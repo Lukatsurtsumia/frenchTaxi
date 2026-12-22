@@ -55,7 +55,7 @@ public/
   css/style.css           ← design tokens → components → sections → responsive
   js/main.js              ← Lenis smooth scroll + GSAP ScrollTrigger choreography, cursor, menu…
   js/scene.js             ← Three.js stage: car, HDR studio lighting, reflections, camera rig
-  js/booking.js           ← reservation flow (Transfer / By the hour)
+  js/booking.js           ← reservation flow
   js/i18n.js              ← t(), url(), plural() for the browser (strings come from lang/*.php)
   js/pricing.js           ← fare engine (mirrored 1:1 in api/book.php)
   js/vendor/              ← three r171, GSAP 3, Lenis, Draco decoder (self-hosted, no CDN)
@@ -73,7 +73,6 @@ public/
 - **Adaptive quality.** If a device can't hold about 45 fps, the renderer steps its resolution down. Phones get cheaper glass. Without WebGL the page falls back to a static photo.
 - **Motion design.** A preloader with a "lights on" exposure reveal, a manifesto that lights up word by word, horizontal destination travel with image parallax, fleet silhouettes drawn in gold line, the Monte-Carlo film expanding from a framed window to full screen, a magnetic cursor and buttons, and grain.
 - **Booking.**
-  - Two modes: Transfer and By the hour.
   - Live fixed-fare quote with a night surcharge.
   - Vehicles that can't fit the party are disabled automatically.
   - Extras, validation and a reference number.

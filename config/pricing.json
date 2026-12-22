@@ -3,7 +3,6 @@
   "roadFactor": 1.42,
   "roundTo": 5,
   "nightSurcharge": { "from": 22, "to": 6, "rate": 0.15 },
-  "hourly": { "minHours": 3, "maxHours": 12 },
   "locations": [
     { "id": "nce",          "name": "Nice Côte d'Azur Airport",  "short": "NCE Airport",   "group": "Airports & heliports", "lat": 43.6584, "lng": 7.2159, "fr": { "name": "Aéroport Nice Côte d'Azur", "short": "Aéroport NCE" } },
     { "id": "ceq",          "name": "Cannes-Mandelieu Airport",  "short": "CEQ Airport",   "group": "Airports & heliports", "lat": 43.5420, "lng": 6.9534, "fr": { "name": "Aéroport Cannes-Mandelieu", "short": "Aéroport CEQ" } },
@@ -20,8 +19,8 @@
     { "id": "sttropez",     "name": "Saint-Tropez",              "short": "Saint-Tropez",  "group": "Riviera",              "lat": 43.2727, "lng": 6.6406, "detour": 40 }
   ],
   "classes": [
-    { "id": "business", "name": "Business",        "model": "Hyundai Tucson",                     "pax": 3, "bags": 3, "base": 45,  "perKm": 2.6, "min": 80,  "hourly": 85 },
-    { "id": "van",      "name": "Van Privé",       "model": "Mercedes-Benz Vito",                 "pax": 7, "bags": 7, "base": 55,  "perKm": 3.0, "min": 100, "hourly": 105 }
+    { "id": "business", "name": "Business",        "model": "Hyundai Tucson",                     "pax": 3, "bags": 3, "base": 45,  "perKm": 2.6, "min": 80 },
+    { "id": "van",      "name": "Van Privé",       "model": "Mercedes-Benz Vito",                 "pax": 7, "bags": 7, "base": 55,  "perKm": 3.0, "min": 100 }
   ],
   "extras": [
     { "id": "champagne", "name": "Champagne on board",  "price": 45, "fr": { "name": "Champagne à bord" } },

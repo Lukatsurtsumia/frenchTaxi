@@ -153,7 +153,7 @@ function initQuickQuote(cfg) {
   from.value = 'nce'; to.value = 'monaco';
 
   const refresh = () => {
-    const q = quote(cfg, { mode: 'transfer', from: from.value, to: to.value, cls: 'business', time: '12:00' });
+    const q = quote(cfg, { from: from.value, to: to.value, cls: 'business', time: '12:00' });
     $('[data-q="price"]', form).textContent = q ? euro(q.total) : '—';
     $('[data-q="time"]', form).textContent = q ? `≈ ${routeMinutes(routeKm(cfg, from.value, to.value))} ${t('min')}` : t('pick_two');
     go.disabled = !q;
@@ -173,11 +173,10 @@ function initQuickQuote(cfg) {
 function fillFares(cfg) {
   $$('[data-fare]').forEach((el) => {
     const [from, to, cls] = el.dataset.fare.split(':');
-    const q = quote(cfg, { mode: 'transfer', from, to, cls, time: '12:00' });
+    const q = quote(cfg, { from, to, cls, time: '12:00' });
     if (q) el.textContent = euro(q.total);
   });
   $$('[data-class-from]').forEach((el) => { const c = cfg.classById[el.dataset.classFrom]; if (c) el.textContent = euro(c.min); });
-  $$('[data-class-hourly]').forEach((el) => { const c = cfg.classById[el.dataset.classHourly]; if (c) el.textContent = euro(c.hourly); });
 }
 
 /* ==========================================================================

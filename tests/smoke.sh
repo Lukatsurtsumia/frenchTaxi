@@ -46,12 +46,15 @@ check /api/pricing.php      200 '"locations"'
 
 echo "4/4 Booking API"
 DATE=$(php -r 'echo date("Y-m-d", strtotime("+3 days"));')
+BOOKING="{\"lang\":\"fr\",\"from\":\"nce\",\"to\":\"cannes\",\"cls\":\"business\",\"date\":\"$DATE\",\"time\":\"12:00\",\"pax\":2,\"bags\":1,\"name\":\"Test\",\"phone\":\"+33600000000\",\"email\":\"test@example.com\",\"terms\":true}"
 RES=$(curl -s -X POST "$BASE/api/book.php" -H 'Content-Type: application/json' \
-  -d "{\"lang\":\"fr\",\"mode\":\"transfer\",\"from\":\"nce\",\"to\":\"cannes\",\"cls\":\"business\",\"date\":\"$DATE\",\"time\":\"12:00\",\"pax\":2,\"bags\":1,\"name\":\"Test\",\"phone\":\"+33600000000\",\"email\":\"test@example.com\",\"terms\":true}")
+  -d "$BOOKING")
 grep -q '"ok":true' <<< "$RES" || fail "booking: $RES"
 grep -q '"total":120' <<< "$RES" || fail "booking price changed: $RES"
 RES=$(curl -s -X POST "$BASE/api/book.php" -H 'Content-Type: application/json' -d '{"lang":"fr","from":"nce","to":"nce"}')
 grep -q 'destination' <<< "$RES" || fail "French validation message: $RES"
+RES=$(curl -s -X POST "$BASE/api/book.php" -H 'Content-Type: application/json' -d "${BOOKING/{/{\"mode\":\"hourly\",}")
+grep -q '"ok":false' <<< "$RES" || fail "hourly booking should be refused: $RES"
 echo "  ok booking + French error"
 
 echo "All checks passed."

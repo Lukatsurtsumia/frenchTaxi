@@ -12,7 +12,7 @@ export function initBooking(form, cfg) {
   const out = (k) => form.querySelector(`[data-out="${k}"]`);
 
   const state = {
-    step: 1, mode: 'transfer', from: 'nce', to: 'monaco', hours: 4,
+    step: 1, from: 'nce', to: 'monaco',
     date: '', time: '10:00', pax: 2, bags: 2, cls: 'business', extras: [],
   };
 
@@ -50,21 +50,6 @@ export function initBooking(form, cfg) {
     update();
   });
 
-  /* ---------- Mode toggle ---------- */
-  const seg = $('.seg');
-  seg.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mode]'); if (!b) return;
-    setMode(b.dataset.mode);
-  });
-  function setMode(m) {
-    state.mode = m;
-    seg.dataset.mode = m;
-    $$('.seg__btn').forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
-    $$('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== m; });
-    $('.swap').hidden = m !== 'transfer';
-    update();
-  }
-
   /* ---------- Inputs ---------- */
   $('#b-from').addEventListener('change', (e) => { state.from = e.target.value; update(); });
   $('#b-to').addEventListener('change', (e) => { state.to = e.target.value; update(); });
@@ -72,10 +57,6 @@ export function initBooking(form, cfg) {
     [state.from, state.to] = [state.to, state.from];
     $('#b-from').value = state.from; $('#b-to').value = state.to; update();
   });
-  const hours = $('#b-hours');
-  const paintRange = () => hours.style.setProperty('--p', ((hours.value - hours.min) / (hours.max - hours.min)) * 100 + '%');
-  hours.addEventListener('input', () => { state.hours = +hours.value; hours.nextElementSibling.innerHTML = t('hours', { n: `<b>${hours.value}</b>` }); paintRange(); update(); });
-  paintRange();
   $('#b-date').addEventListener('change', (e) => { state.date = e.target.value; update(); });
   $('#b-time').addEventListener('change', (e) => { state.time = e.target.value; update(); });
 
@@ -99,7 +80,7 @@ export function initBooking(form, cfg) {
       return `<label class="car-opt${sel ? ' is-selected' : ''}${fits ? '' : ' is-disabled'}" data-cursor="hover">
         <input type="radio" name="cls" value="${c.id}" ${sel ? 'checked' : ''} ${fits ? '' : 'disabled'}>
         <span><span class="car-opt__name">${c.name}</span><br><span class="car-opt__meta">${c.model} · ${plural(c.pax, 'guest')} · ${plural(c.bags, 'bag')}${fits ? '' : t('too_small')}</span></span>
-        <span class="car-opt__price">${q ? euro(q.total) : '—'}<small>${state.mode === 'hourly' ? state.hours + ' ' + t('h') : t('fixed_fare')}</small></span>
+        <span class="car-opt__price">${q ? euro(q.total) : '—'}<small>${t('fixed_fare')}</small></span>
       </label>`;
     }).join('');
   }
@@ -112,15 +93,10 @@ export function initBooking(form, cfg) {
 
   /* ---------- Live summary ---------- */
   function update(rerenderCars = true) {
-    const sameRoute = state.mode === 'transfer' && state.from === state.to;
-    if (state.mode === 'transfer' && !sameRoute) {
-      const km = routeKm(cfg, state.from, state.to);
-      out('distance').textContent = `≈ ${Math.round(km)} km`;
-      out('duration').textContent = `≈ ${fmtMin(routeMinutes(km))}`;
-    } else {
-      out('distance').textContent = state.mode === 'hourly' ? t('disposal') : '';
-      out('duration').textContent = state.mode === 'hourly' ? t('hours', { n: state.hours }) : '';
-    }
+    const sameRoute = state.from === state.to;
+    const km = sameRoute ? 0 : routeKm(cfg, state.from, state.to);
+    out('distance').textContent = sameRoute ? '' : `≈ ${Math.round(km)} km`;
+    out('duration').textContent = sameRoute ? '' : `≈ ${fmtMin(routeMinutes(km))}`;
     out('night').hidden = !isNight(cfg, state.time);
 
     // If the chosen class no longer fits the party, switch to the cheapest one that does
@@ -133,9 +109,7 @@ export function initBooking(form, cfg) {
 
     if (rerenderCars && state.step === 3) renderCars();
 
-    const route = state.mode === 'hourly'
-      ? `${cfg.byId[state.from].short} · ${state.hours} h`
-      : `${cfg.byId[state.from].short} → ${cfg.byId[state.to].short}`;
+    const route = `${cfg.byId[state.from].short} → ${cfg.byId[state.to].short}`;
     let price = '—', label = route;
     if (!sameRoute) {
       if (state.cls) {
@@ -159,7 +133,7 @@ export function initBooking(form, cfg) {
   function validate(step) {
     clearInvalid();
     if (step === 1) {
-      if (state.mode === 'transfer' && state.from === state.to) return fail('#b-to', t('err_same'));
+      if (state.from === state.to) return fail('#b-to', t('err_same'));
     }
     if (step === 2) {
       if (!state.date) return fail('#b-date', t('err_date'));
@@ -241,7 +215,7 @@ export function initBooking(form, cfg) {
 
     out('ref').textContent = ref;
     const wa = out('whatsapp');
-    const route = state.mode === 'hourly' ? `${cfg.byId[state.from].name}, ${state.hours} h` : `${cfg.byId[state.from].name} → ${cfg.byId[state.to].name}`;
+    const route = `${cfg.byId[state.from].name} → ${cfg.byId[state.to].name}`;
     const msg = `${t('wa_hello', { ref })}\n${route}\n${state.date} ${t('wa_at')} ${state.time} · ${plural(state.pax, 'guest')}, ${plural(state.bags, 'bag')}\n${cfg.classById[state.cls].name} · ${euro(total)}\n${payload.name} · ${payload.phone}`;
     wa.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
     if (offline) {
@@ -255,7 +229,7 @@ export function initBooking(form, cfg) {
   }
 
   /* ---------- Public API (used by route links, fleet rows, van button) ---------- */
-  setMode('transfer');
+  update();
   go(1);
 
   return {
@@ -263,7 +237,6 @@ export function initBooking(form, cfg) {
       if (cfg.byId[from]) state.from = from;
       if (cfg.byId[to]) state.to = to;
       $('#b-from').value = state.from; $('#b-to').value = state.to;
-      setMode('transfer');
       if (state.step === 5) go(1);
       // Coming from the hero quick quote: the route is already chosen, so open on "When"
       if (advance && state.step === 1 && state.from !== state.to) go(2);

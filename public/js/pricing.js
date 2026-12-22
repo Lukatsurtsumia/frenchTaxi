@@ -39,22 +39,16 @@ export function isNight(cfg, time) {
 const roundUp = (v, step) => Math.ceil(v / step) * step;
 
 /** Returns { total, fare, night, extras, km, minutes } in whole euros. */
-export function quote(cfg, { mode, from, to, hours, cls, time, extras = [] }) {
+export function quote(cfg, { from, to, cls, time, extras = [] }) {
   const c = cfg.classById[cls];
   if (!c) return null;
-  let fare, km = 0;
-  if (mode === 'hourly') {
-    const h = Math.min(cfg.hourly.maxHours, Math.max(cfg.hourly.minHours, Number(hours) || cfg.hourly.minHours));
-    fare = c.hourly * h;
-  } else {
-    km = routeKm(cfg, from, to);
-    if (!km) return null;
-    fare = Math.max(c.min, c.base + km * c.perKm);
-  }
+  const km = routeKm(cfg, from, to);
+  if (!km) return null;
+  const fare = Math.max(c.min, c.base + km * c.perKm);
   const night = isNight(cfg, time) ? fare * cfg.nightSurcharge.rate : 0;
   const extrasTotal = extras.reduce((s, id) => s + (cfg.extras.find((e) => e.id === id)?.price || 0), 0);
   const total = roundUp(fare + night, cfg.roundTo) + extrasTotal;
-  return { total, fare: roundUp(fare, cfg.roundTo), night: Math.round(night), extras: extrasTotal, km: Math.round(km), minutes: km ? routeMinutes(km) : 0 };
+  return { total, fare: roundUp(fare, cfg.roundTo), night: Math.round(night), extras: extrasTotal, km: Math.round(km), minutes: routeMinutes(km) };
 }
 
 // "€1 250" in English, "1 250 €" in French (narrow no-break spaces so a price never wraps)

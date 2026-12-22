@@ -95,10 +95,8 @@ function str(array $in, string $k, int $max = 200): string {
     return mb_substr(trim((string) ($in[$k] ?? '')), 0, $max);
 }
 
-$mode   = ($in['mode'] ?? '') === 'hourly' ? 'hourly' : 'transfer';
 $from   = str($in, 'from', 32);
 $to     = str($in, 'to', 32);
-$hours  = (int) ($in['hours'] ?? 0);
 $class  = str($in, 'cls', 32);
 $date   = str($in, 'date', 10);
 $time   = str($in, 'time', 5);
@@ -116,8 +114,10 @@ $fail = fn(string $m) => respond(422, ['ok' => false, 'error' => $m]);
 // Names in the customer's language for the email ({ name, fr: { name } } in pricing.json)
 $local = fn(array $item, string $field) => $item[lang()][$field] ?? $item[$field];
 
+// Pages opened before hourly booking was removed may still send it: refuse, never book it as a transfer
+if (($in['mode'] ?? 'transfer') !== 'transfer')            $fail(msg('invalid'));
 if (!isset($loc[$from]))                                   $fail(msg('pickup'));
-if ($mode === 'transfer' && (!isset($loc[$to]) || $to === $from)) $fail(msg('dest'));
+if (!isset($loc[$to]) || $to === $from)                    $fail(msg('dest'));
 if (!isset($cls[$class]))                                  $fail(msg('class'));
 if ($pax < 1 || $pax > $cls[$class]['pax'])                $fail(msg('pax'));
 if ($bags < 0 || $bags > $cls[$class]['bags'])             $fail(msg('bags'));
@@ -137,16 +137,9 @@ function haversine(array $a, array $b): float {
     $h = sin($dLat / 2) ** 2 + cos($r($a['lat'])) * cos($r($b['lat'])) * sin($dLng / 2) ** 2;
     return 2 * 6371 * asin(sqrt($h));
 }
-$c = $cls[$class];
-$km = 0.0;
-if ($mode === 'hourly') {
-    $h    = max($cfg['hourly']['minHours'], min($cfg['hourly']['maxHours'], $hours ?: $cfg['hourly']['minHours']));
-    $fare = $c['hourly'] * $h;
-    $hours = $h;
-} else {
-    $km   = haversine($loc[$from], $loc[$to]) * $cfg['roadFactor'] + ($loc[$from]['detour'] ?? 0) + ($loc[$to]['detour'] ?? 0);
-    $fare = max($c['min'], $c['base'] + $km * $c['perKm']);
-}
+$c    = $cls[$class];
+$km   = haversine($loc[$from], $loc[$to]) * $cfg['roadFactor'] + ($loc[$from]['detour'] ?? 0) + ($loc[$to]['detour'] ?? 0);
+$fare = max($c['min'], $c['base'] + $km * $c['perKm']);
 $hr    = (int) substr($time, 0, 2);
 $ns    = $cfg['nightSurcharge'];
 $night = ($hr >= $ns['from'] || $hr < $ns['to']) ? $fare * $ns['rate'] : 0;
@@ -157,8 +150,7 @@ $ref = ref_prefix() . '-' . strtoupper(substr(base_convert((string) time(), 10, 
 
 $booking = [
     'ref' => $ref, 'createdAt' => date(DATE_ATOM), 'status' => 'requested',
-    'mode' => $mode, 'from' => $loc[$from]['name'], 'to' => $mode === 'transfer' ? $loc[$to]['name'] : null,
-    'hours' => $mode === 'hourly' ? $hours : null, 'pickupAt' => $when->format(DATE_ATOM),
+    'from' => $loc[$from]['name'], 'to' => $loc[$to]['name'], 'pickupAt' => $when->format(DATE_ATOM),
     'class' => $c['name'], 'pax' => $pax, 'bags' => $bags, 'extras' => $extras,
     'km' => round($km), 'total' => $total, 'currency' => $cfg['currency'],
     'clientQuoted' => (int) ($in['quotedTotal'] ?? 0),
@@ -177,7 +169,7 @@ if ($ok === false) {
 $emailed = false;
 if (site('mail.to')) {
     // Concierge copy: always English, all details, Reply-To = customer
-    $route = $mode === 'hourly' ? "{$booking['from']} · {$hours} h" : "{$booking['from']} → {$booking['to']}";
+    $route = "{$booking['from']} → {$booking['to']}";
     $body  = "New reservation $ref (" . strtoupper(lang()) . ")\n\n$route\n{$when->format('D d M Y, H:i')}\n{$c['name']} · {$pax} guests · {$bags} bags\n"
            . 'Extras: ' . ($extras ? implode(', ', $extras) : '—') . "\nTotal: €$total\n\n$name\n$phone\n$email\nFlight/yacht: $flight\nNotes: $notes\n";
     send_mail((string) site('mail.to'), "Reservation $ref — $route", $body, $email);
@@ -185,9 +177,7 @@ if (site('mail.to')) {
     // Customer copy, in their language, Reply-To = concierge
     if (site('mail.customer_copy') && !site('demo')) {   // demo: never email strangers
         $fmt = lang() === 'fr' ? 'd/m/Y à H:i' : 'D j M Y, H:i';
-        $routeL = $mode === 'hourly'
-            ? $local($loc[$from], 'name') . " · {$hours} h"
-            : $local($loc[$from], 'name') . ' → ' . $local($loc[$to], 'name');
+        $routeL = $local($loc[$from], 'name') . ' → ' . $local($loc[$to], 'name');
         $none = txt('email.none');
         $sep  = lang() === 'fr' ? ' : ' : ': ';   // French puts a space before the colon
         $lines = [
