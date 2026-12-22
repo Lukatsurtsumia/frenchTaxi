@@ -6,10 +6,7 @@
   <link rel="stylesheet" href="<?= asset('js/vendor/lenis.css') ?>">
 
   <script type="importmap">
-  { "imports": {
-      "three": "<?= asset('js/vendor/three/three.module.min.js') ?>",
-      "three/addons/": "<?= asset('js/vendor/three/addons/') ?>"
-  } }
+  <?= import_map() ?>
   </script>
 
   <script type="application/ld+json"><?= json_encode([

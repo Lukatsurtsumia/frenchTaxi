@@ -15,7 +15,7 @@ Options -Indexes
 
 <IfModule mod_expires.c>
   ExpiresActive On
-  # Code: short cache, cheap to revalidate (ES module imports are not versioned)
+  # Code: short cache, cheap to revalidate (pages load it with ?v=, see import_map() in app/bootstrap.php)
   ExpiresByType text/css                 "access plus 1 day"
   ExpiresByType text/javascript          "access plus 1 day"
   ExpiresByType application/javascript   "access plus 1 day"

@@ -115,6 +115,19 @@ function asset(string $path): string
     return site('base') . $path . $v;
 }
 
+/**
+ * JSON for the import map. Our modules import each other by plain path (./scene.js); mapping each path to its
+ * ?v= URL keeps browsers and Cloudflare (which cache JS for a day) from running an old module with a new page.
+ */
+function import_map(): string
+{
+    $imports = ['three' => asset('js/vendor/three/three.module.min.js'), 'three/addons/' => asset('js/vendor/three/addons/')];
+    foreach (['booking', 'i18n', 'pricing', 'scene', 'turnstile'] as $module) {
+        $imports[site('base') . "js/$module.js"] = asset("js/$module.js");
+    }
+    return json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+}
+
 /** Fill {company.legal_name}-style tokens in legal texts with config values */
 function fill_site_tokens(string $html): string
 {
