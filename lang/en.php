@@ -234,6 +234,10 @@ return [
 
     // Strings used by the JavaScript (booking form, quick quote, menu)
     'js' => [
+        'guest' => 'guest',
+        'guests' => 'guests',
+        'bag' => 'bag',
+        'bags' => 'bags',
         'groups' => ['Airports & heliports' => 'Airports & heliports', 'Riviera' => 'Riviera'],
         'h' => 'h',
         'min' => 'min',

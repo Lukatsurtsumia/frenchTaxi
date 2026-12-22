@@ -231,6 +231,10 @@ return [
     ],
 
     'js' => [
+        'guest' => 'passager',
+        'guests' => 'passagers',
+        'bag' => 'bagage',
+        'bags' => 'bagages',
         'groups' => ['Airports & heliports' => 'Aéroports & héliports', 'Riviera' => 'Riviera'],
         'h' => 'h',
         'min' => 'min',
