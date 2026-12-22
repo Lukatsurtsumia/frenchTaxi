@@ -82,10 +82,9 @@ return [
 
     'fleet' => [
         'eyebrow' => 'The fleet',
-        'title' => 'Three ways to <em>arrive.</em>',
+        'title' => 'Two ways to <em>arrive.</em>',
         'lede' => 'Every car under two years old, black on black, Wi-Fi, chilled water, chargers for every phone. Chosen for silence first.',
         'business_model' => 'Hyundai Tucson',
-        'first_model' => 'Mercedes-Benz S-Class or similar',
         'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'guests',
         'bags' => 'bags',

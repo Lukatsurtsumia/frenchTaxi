@@ -81,10 +81,9 @@ return [
 
     'fleet' => [
         'eyebrow' => 'La flotte',
-        'title' => "Trois façons <em>d'arriver.</em>",
+        'title' => "Deux façons <em>d'arriver.</em>",
         'lede' => "Des voitures de moins de deux ans, noir sur noir, Wi-Fi, eau fraîche, chargeurs pour tous les téléphones. Choisies d'abord pour leur silence.",
         'business_model' => 'Hyundai Tucson',
-        'first_model' => 'Mercedes-Benz Classe S ou similaire',
         'van_model' => 'Mercedes-Benz Vito',
         'guests' => 'passagers',
         'bags' => 'bagages',

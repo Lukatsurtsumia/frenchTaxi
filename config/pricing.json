@@ -21,7 +21,6 @@
   ],
   "classes": [
     { "id": "business", "name": "Business",        "model": "Hyundai Tucson",                     "pax": 3, "bags": 3, "base": 45,  "perKm": 2.6, "min": 80,  "hourly": 85 },
-    { "id": "first",    "name": "First",           "model": "Mercedes-Benz S-Class or similar",   "pax": 3, "bags": 3, "base": 70,  "perKm": 3.6, "min": 120, "hourly": 125, "fr": { "model": "Mercedes-Benz Classe S ou similaire" } },
     { "id": "van",      "name": "Van Privé",       "model": "Mercedes-Benz Vito",                 "pax": 7, "bags": 7, "base": 55,  "perKm": 3.0, "min": 100, "hourly": 105 }
   ],
   "extras": [

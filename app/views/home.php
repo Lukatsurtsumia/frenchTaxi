@@ -282,14 +282,8 @@
             <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M380 92 L331 92 A22 22 0 0 0 287 92 L117 92 A22 22 0 0 0 73 92 L24 92 Q16 92 16 84 L18 68 Q20 58 36 55 L98 48 Q132 24 168 20 L296 18 Q326 20 346 44 L372 52 Q384 56 384 70 L384 88 Q384 92 380 92 Z M126 47 Q150 30 174 28 L208 28 L208 47 Z M218 28 L276 27 L276 47 L218 47 Z M286 27 L294 27 Q314 28 328 45 L286 47 Z"/><circle class="draw" cx="95" cy="92" r="17"/><circle class="draw" cx="309" cy="92" r="17"/></svg>
             <ul class="fcar__specs mono"><li><b>3</b> <?= t('fleet.guests') ?></li><li><b>3</b> <?= t('fleet.bags') ?></li><li><?= t('fleet.from') ?> <b data-class-from="business">€80</b></li></ul>
           </article>
-          <article class="fcar" data-class="first" data-cursor="hover">
-            <div class="fcar__n mono">02</div>
-            <div class="fcar__name"><h3>First</h3><p class="mono muted"><?= t('fleet.first_model') ?></p></div>
-            <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M386 92 L333 92 A22 22 0 0 0 289 92 L113 92 A22 22 0 0 0 69 92 L20 92 Q12 92 12 84 L13 74 Q14 64 28 61 L92 54 Q136 27 190 25 L246 25 Q286 27 314 51 L368 58 Q386 61 388 76 L388 88 Q388 92 386 92 Z M122 53 Q154 35 190 33 L216 33 L216 53 Z M224 33 L244 33 Q276 35 300 53 L224 53 Z"/><circle class="draw" cx="91" cy="92" r="17"/><circle class="draw" cx="311" cy="92" r="17"/></svg>
-            <ul class="fcar__specs mono"><li><b>3</b> <?= t('fleet.guests') ?></li><li><b>3</b> <?= t('fleet.bags') ?></li><li><?= t('fleet.from') ?> <b data-class-from="first">€120</b></li></ul>
-          </article>
           <article class="fcar" data-class="van" data-cursor="hover">
-            <div class="fcar__n mono">03</div>
+            <div class="fcar__n mono">02</div>
             <div class="fcar__name"><h3>Van Privé</h3><p class="mono muted"><?= t('fleet.van_model') ?></p></div>
             <svg class="fcar__svg" viewBox="0 0 400 120" aria-hidden="true"><path class="draw" d="M380 92 L331 92 A22 22 0 0 0 287 92 L117 92 A22 22 0 0 0 73 92 L22 92 Q16 92 16 86 L16 62 Q16 50 30 46 L64 34 Q78 18 104 16 L366 16 Q382 16 382 30 L382 88 Q382 92 380 92 Z M76 44 Q88 26 106 24 L150 24 L150 44 Z M160 24 L230 24 L230 44 L160 44 Z M240 24 L310 24 L310 44 L240 44 Z M320 24 L370 24 L370 44 L320 44 Z"/><circle class="draw" cx="95" cy="92" r="17"/><circle class="draw" cx="309" cy="92" r="17"/></svg>
             <ul class="fcar__specs mono"><li><b>7</b> <?= t('fleet.guests') ?></li><li><b>7</b> <?= t('fleet.bags') ?></li><li><?= t('fleet.from') ?> <b data-class-from="van">€100</b></li></ul>
