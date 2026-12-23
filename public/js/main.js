@@ -4,6 +4,7 @@
    ========================================================================== */
 import { loadPricing, quote, euro, routeKm, routeMinutes } from './pricing.js';
 import { initBooking } from './booking.js';
+import { createTurntable } from './turntable.js';
 import { t } from './i18n.js';
 
 const { gsap, ScrollTrigger, Lenis } = window;
@@ -14,7 +15,8 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const isMobile = () => matchMedia('(max-width: 760px)').matches;
+const phoneQuery = matchMedia('(max-width: 760px)');
+const isMobile = () => phoneQuery.matches;
 const supportsWebGL = () => {
   try { return !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2')); } catch { return false; }
 };
@@ -45,6 +47,7 @@ const loaderTick = gsap.ticker.add(() => {
 });
 
 let stage = null;
+let stageRequest = null;     // set once the 3D stage has been asked for
 let pricing = null;
 let booking = null;
 
@@ -58,19 +61,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const pricingP = loadPricing().catch(() => null);
   const fontsP = document.fonts?.ready ?? Promise.resolve();
 
-  let stageP = Promise.resolve(null);
-  if (supportsWebGL()) {
-    // Dynamic import: three.js (~700 KB) downloads in parallel instead of blocking this whole script
-    stageP = import('./scene.js')
-      .then(({ createStage }) => createStage($('#gl'), { onProgress: (p) => { progress.target = Math.max(progress.target, p * 0.92); } }))
-      .catch((e) => {
-        console.warn('[stage] falling back to static hero', e);
-        root.classList.add('no-webgl');
-        return null;
-      });
-  } else {
-    root.classList.add('no-webgl');
-  }
+  if (!isMobile()) stageRequest = loadStage();   // phones show the turntables instead (see turntable.js)
+  const stageP = stageRequest ?? Promise.resolve(null);
 
   const LATE = Symbol('late');
   const early = await Promise.race([stageP, sleep(Math.max(0, LOADER_MAX - performance.now())).then(() => LATE)]);
@@ -88,16 +80,30 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   initUI();
   intro();
 
-  // The car arrived after the page opened: wire it in now and fade it up
-  if (early === LATE) {
-    const late = await stageP;
-    if (!late) return;
-    stage = late;
-    attachStage();
-    fadeInStage(0);
-    ScrollTrigger.refresh();
-  }
+  if (early === LATE) attachLateStage(stageP);
 })();
+
+/** Download three.js and the hero car. Resolves to null when WebGL is missing or fails: CSS then shows a photo. */
+async function loadStage() {
+  if (supportsWebGL()) {
+    try {
+      // Dynamic import: three.js (~700 KB) downloads in parallel instead of blocking this whole script
+      const { createStage } = await import('./scene.js');
+      return await createStage($('#gl'), { onProgress: (p) => { progress.target = Math.max(progress.target, p * 0.92); } });
+    } catch (e) { console.warn('[stage] falling back to static hero', e); }
+  }
+  root.classList.add('no-webgl');
+  return null;
+}
+
+/** The car arrived after the page opened: wire it in now and fade it up */
+async function attachLateStage(stageP) {
+  stage = await stageP;
+  if (!stage) return;
+  attachStage();
+  fadeInStage(0);
+  ScrollTrigger.refresh();
+}
 
 function fadeInStage(delay) {
   stage.start();
@@ -126,6 +132,7 @@ function intro() {
     .add(() => { document.body.classList.remove('is-loading'); lenis?.start(); }, '-=0.6');
 
   if (stage) fadeInStage(0.5);
+  if (isMobile()) tl.from('.hero .turntable', { opacity: 0, duration: 1.6, ease: 'power2.out' }, 0.9);
 
   tl.from('.hero__title .word', { yPercent: 110, rotate: 4, duration: 1.4, stagger: 0.08, ease: 'expo.out' }, 1.1)
     .from('.hero .eyebrow', { opacity: 0, x: -20, duration: 1, ease: 'expo.out' }, 1.3)
@@ -186,6 +193,8 @@ function initUI() {
   initDestinations();            // creates the only GSAP pin — must exist before other triggers measure
   initHeroDrift();
   if (stage) attachStage();
+  if (isMobile()) initTurntables();
+  phoneQuery.addEventListener('change', onLayoutChange);
   initHeader();
   initMenu();
   initAnchors();
@@ -231,20 +240,33 @@ function initHeroDrift() {
   gsap.to('.hero__route', { yPercent: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
 }
 
+/* ---------- Turning cars on phones ---------- */
+let turntablesReady = false;
+function initTurntables() {
+  if (turntablesReady || reduced) return;     // reduced motion: the first picture simply stays
+  turntablesReady = true;
+  const hero = createTurntable($('.hero .turntable')), van = createTurntable($('.van .turntable'));
+  hero.load();
+  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', onUpdate: (s) => hero.turnTo(s.progress * 1.4) });
+  // The van's pictures download about two screens ahead, so they are there when it scrolls into view
+  ScrollTrigger.create({ trigger: '.van', start: 'top 300%', once: true, onEnter: van.load });
+  ScrollTrigger.create({ trigger: '.van', start: 'top 40%', end: 'bottom bottom', onUpdate: (s) => van.turnTo(s.progress) });
+}
+
+/** A window dragged across the phone breakpoint, or a small tablet rotated */
+function onLayoutChange() {
+  if (isMobile()) initTurntables();
+  else if (!stageRequest) attachLateStage(stageRequest = loadStage());
+}
+
 /* ---------- WebGL stage ↔ scroll ---------- */
 function initStageScroll() {
-  let heroP = 0, vanQ = 0, vanPinned = 0, heroOn = true, vanOn = false;
-  const stageEl = $('.stage'), pin = $('.van__pin');
-  const phone = matchMedia('(max-width: 760px)');     // same breakpoint as scene.js
+  let heroP = 0, vanQ = 0, heroOn = true, vanOn = false;
 
   const sync = () => {
-    // Phones: the van travels with its text, so it is never cut in half by a neighbouring section,
-    // and it turns only while the section is pinned.
-    const onPhone = phone.matches;
-    stageEl.style.transform = vanOn && onPhone ? `translateY(${pin.getBoundingClientRect().top}px)` : '';
-    if (vanOn) stage.setMode('van', onPhone ? vanPinned : vanQ);
+    if (vanOn) stage.setMode('van', vanQ);
     else stage.setMode('hero', heroP);
-    const shouldRun = heroOn || vanOn;
+    const shouldRun = (heroOn || vanOn) && !isMobile();
     if (shouldRun && !stage.running) stage.start();
     if (!shouldRun && stage.running) stage.stop();
   };
@@ -257,34 +279,13 @@ function initStageScroll() {
   ScrollTrigger.create({
     trigger: '.van', start: 'top bottom', end: 'bottom top',
     onUpdate: (s) => { vanQ = s.progress; sync(); },
-    onToggle: (s) => { vanOn = s.isActive; stageEl.classList.toggle('is-van', s.isActive); sync(); },
-  });
-  ScrollTrigger.create({
-    trigger: '.van', start: 'top top', end: 'bottom bottom',
-    onUpdate: (s) => { vanPinned = s.progress; sync(); },
+    onToggle: (s) => { vanOn = s.isActive; $('.stage').classList.toggle('is-van', s.isActive); sync(); },
   });
 
   // The van downloads only for visitors who scroll towards it (about two screens before the section)
   ScrollTrigger.create({ trigger: '.van', start: 'top 300%', once: true, onEnter: () => stage.loadVan() });
 
-  // Phones: tell the stage how much room the text leaves for the car (header bottom → first line of text)
-  const measure = () => {
-    // offsetHeight, not the on-screen position: the header slides away while scrolling down, which is
-    // also when a phone's toolbar collapses and fires `resize`. The van was then framed underneath it.
-    const vh = stageEl.clientHeight, top = ($('.header')?.offsetHeight ?? 60) / vh;
-    const heroText = $('.hero .eyebrow'), vanText = $('.van__copy');
-    const frames = {};
-    if (heroText) {
-      // Position inside the hero, ignoring the scroll-driven drift of the copy
-      const content = $('.hero__content'), drift = (gsap.getProperty(content, 'yPercent') / 100) * content.offsetHeight;
-      frames.hero = [top, (heroText.getBoundingClientRect().top - $('.hero').getBoundingClientRect().top - drift) / vh];
-    }
-    if (pin && vanText) frames.van = [top, (vanText.getBoundingClientRect().top - pin.getBoundingClientRect().top) / vh];
-    stage.setFrames(frames);
-    sync();
-  };
-  measure();
-  addEventListener('resize', debounce(measure, 150));
+  phoneQuery.addEventListener('change', sync);
 
   // Tab hidden → stop rendering
   document.addEventListener('visibilitychange', () => {
@@ -394,14 +395,16 @@ function initMagnetic() {
 /* ---------- Generic reveals ---------- */
 function initReveals() {
   if (reduced) return;
-  $$('.section .eyebrow, .dest .eyebrow, .van .eyebrow, .final .eyebrow').forEach((el) => {
+  // Phones: the van section arrives as one solid block, so nothing in it moves against the car
+  const revealed = (sel) => $$(sel).filter((el) => !(isMobile() && el.closest('.van')));
+  revealed('.section .eyebrow, .dest .eyebrow, .van .eyebrow, .final .eyebrow').forEach((el) => {
     gsap.from(el.querySelector('.eyebrow__line'), { scaleX: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
     gsap.from(el, { opacity: 0, x: -14, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
-  $$('.h2, .final__title').forEach((el) => {
+  revealed('.h2, .final__title').forEach((el) => {
     gsap.from(el, { opacity: 0, y: 60, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
-  $$('.section-head__lede, .van__lede, .reserve__assure, .book, .voices__nav, .final__ctas, .footer__grid > div').forEach((el) => {
+  revealed('.section-head__lede, .van__lede, .reserve__assure, .book, .voices__nav, .final__ctas, .footer__grid > div').forEach((el) => {
     gsap.from(el, { opacity: 0, y: 30, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
   });
   $$('.reveal-img').forEach((el) => {
@@ -457,7 +460,7 @@ function initCoast() {
     .to(pts, { opacity: 1, duration: 0.5, stagger: 1 }, 0)            // dots appear as the line reaches them
     .add(() => rings.forEach((r, i) => gsap.delayedCall(i, () => pulse(i))), 0)
     .to(lbls, { opacity: 1, duration: 0.8, stagger: 0.25 }, 0.4)
-    .from('.coast__quote > :not(br)', { opacity: 0, y: 30, filter: 'blur(6px)', duration: 1.4, stagger: 0.35, ease: 'expo.out' }, 0.9)
+    .from('.coast__quote > :not(br)', { opacity: 0, y: 30, duration: 1.4, stagger: 0.35, ease: 'expo.out' }, 0.9)
     .add(() => {
       // Only run the light while the section is on screen
       ScrollTrigger.create({ trigger: '.coast', start: 'top bottom', end: 'bottom top', onToggle: (self) => (self.isActive ? loop.play() : loop.pause()) });
@@ -513,7 +516,7 @@ function initFleet() {
 
 /* ---------- Van: drag to turn ---------- */
 function initVan() {
-  if (!reduced) {
+  if (!reduced && !isMobile()) {
     gsap.from('.van__specs > div', { opacity: 0, y: 30, stagger: 0.1, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.van', start: 'top 30%' } });
   }
 }
@@ -522,10 +525,14 @@ function initVan() {
 function initNight() {
   const frame = $('.night__frame'), video = $('.night__video');
   if (reduced) { frame.style.clipPath = 'none'; return; }
-  const radius = () => (isMobile() ? '12% 6% 12% 6%' : '22% 30% 22% 30%');
-  gsap.timeline({ scrollTrigger: { trigger: '.night', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-    .fromTo(frame, { clipPath: () => `inset(${radius()} round 28px)` }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', duration: 0.6 })
-    .fromTo(video, { scale: 1.25 }, { scale: 1, ease: 'none', duration: 0.6 }, 0)
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.night', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+  // Phones only scale the rounded frame: animating a clip-path over a playing video repaints it on every frame
+  if (isMobile()) tl.fromTo(frame, { scale: 0.88 }, { scale: 1.1, ease: 'none', duration: 0.6 });
+  else {
+    tl.fromTo(frame, { clipPath: 'inset(22% 30% 22% 30% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', duration: 0.6 })
+      .fromTo(video, { scale: 1.25 }, { scale: 1, ease: 'none', duration: 0.6 }, 0);
+  }
+  tl
     .from('.night__title > *', { opacity: 0, y: 40, stagger: 0.12, duration: 0.3 }, 0.25)
     .to({}, { duration: 0.2 });
   gsap.from('.night .eyebrow', { opacity: 0, scrollTrigger: { trigger: '.night', start: 'top 40%' } });
@@ -588,7 +595,13 @@ function initVideos() {
 /* ---------- Misc ---------- */
 function initMisc() {
   $$('[data-year]').forEach((el) => { el.textContent = new Date().getFullYear(); });
-  addEventListener('resize', debounce(() => ScrollTrigger.refresh(), 250));
+  // Width only: phones fire `resize` whenever the browser toolbar slides, and re-measuring the page mid-scroll stutters
+  let width = innerWidth;
+  addEventListener('resize', debounce(() => {
+    if (innerWidth === width) return;
+    width = innerWidth;
+    ScrollTrigger.refresh();
+  }, 250));
 }
 
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }

@@ -3,6 +3,7 @@
    One persistent scene behind the page. The cars live in a dark studio lit by
    HDR softboxes; scroll position drives a damped camera rig between "hero" and
    "van" poses, and pointer drag orbits the car in the van pose.
+   Not used on phones, which show pictures of the same cars (see turntable.js).
    The hero car loads with the page; the van only when loadVan() is called.
    ========================================================================== */
 import * as THREE from 'three';
@@ -14,9 +15,6 @@ const INK = new THREE.Color('#08090b');
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
-
-// Rough on-screen size of the car seen from ¾, in metres (used to frame it on phones)
-const CAR_SPAN = 4.6, CAR_HEIGHT = 2.5;   // height includes the floor reflection
 
 /* The cars. `light`: strength of the studio lights on this car. `length`: the model is scaled to this many metres, to suit the camera poses rather than real life.
    `materials`: model material name → one of our shared materials (see createMaterials); others keep their own.
@@ -42,16 +40,9 @@ const CARS = {
 const WHEELS = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
 
 export async function createStage(canvas, { onProgress = () => {} } = {}) {
-  // Re-evaluated on every resize, so rotating a phone or resizing a window re-frames the car
-  const phoneQuery = matchMedia('(max-width: 760px)');
-  let isMobile = phoneQuery.matches;
-  // Phones: free space (fractions of the viewport height) between the header and the text, per pose.
-  // main.js measures it from the real layout, so the car fills that space on every phone size.
-  const frames = { hero: [0.1, 0.4], van: [0.1, 0.45] };
-
   /* ---------- Renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.setClearColor(INK, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0;          // "lights off" until intro
@@ -61,7 +52,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   scene.background = INK;
   scene.fog = new THREE.Fog(INK, 9, 22);
 
-  const camera = new THREE.PerspectiveCamera(isMobile ? 42 : 32, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
 
   /* ---------- Studio environment: HDR softboxes baked into a PMREM ---------- */
   scene.environment = buildStudioEnvironment(renderer);
@@ -118,7 +109,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   scene.add(pool);
 
   /* ---------- Atmosphere: slow gold dust in the light ---------- */
-  const dust = makeDust(isMobile ? 160 : 320);
+  const dust = makeDust(320);
   scene.add(dust);
 
   /* ---------- Cars ---------- */
@@ -129,7 +120,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     texture: new THREE.TextureLoader(manager),
     gltf: new GLTFLoader(manager).setDRACOLoader(new DRACOLoader(manager).setDecoderPath(url('js/vendor/draco/'))),
   };
-  const materials = createMaterials(isMobile);
+  const materials = createMaterials();
   const cars = { hero: null, van: null };
 
   async function addCar(name) {
@@ -178,7 +169,6 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   const poses = {
     hero(p) {
       const e = ease(p);
-      if (isMobile) return { az: lerp(2.3, 1.45, e), h: lerp(1.35, 0.7, e), ty: 0.5, offX: 0, ...phoneFraming(frames.hero, lerp(1, 0.85, e), 0.03) };
       return {
         az: lerp(2.7, 1.45, e), h: lerp(1.35, 0.7, e), r: lerp(9.6, 6.6, e),
         ty: 0.5, offX: lerp(-0.02, -0.04, e), offY: lerp(0.1, 0.02, e),
@@ -189,33 +179,17 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
         // front-left ¾ → nose → right-side profile → rear ¾, as the section scrolls
         az: lerp(4.0, 0.9, q) + drag, h: lerp(1.7, 0.8, q),
         r: lerp(9.2, 8.4, Math.sin(q * Math.PI)), ty: 0.5, offX: -0.19, offY: 0.03,
-        // Phones open on the front ¾, the whole van in view, and end on the rear ¾
-        ...(isMobile ? { az: lerp(2.75, 0.9, q) + drag, offX: 0, ...phoneFraming(frames.van, 1.08, -0.02) } : {}),
       };
     },
   };
 
   function setMode(next, t) { mode = next; modeT = clamp01(t); }
 
-  /** Phones: pick the camera distance so the car (with its reflection) fits the free band, and centre it there.
-   *  `zoom` scales that distance; `lift` nudges the car up (fraction of the height): the van is taller, so it sits lower. */
-  function phoneFraming([top, bottom], zoom, lift) {
-    const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const tanH = tanV * camera.aspect;
-    const band = Math.max(0.18, bottom - top);
-    const rWidth = CAR_SPAN / (0.9 * 2 * tanH);           // car ≈ 90 % of the screen width…
-    const rHeight = CAR_HEIGHT / (band * 0.95 * 2 * tanV); // …unless the band is too short for that
-    return { r: Math.max(rWidth, rHeight) * zoom, offY: 0.5 - (top + bottom) / 2 + lift };
-  }
-  function setFrames(next) { Object.assign(frames, next); }
-
   function resize() {
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    isMobile = phoneQuery.matches;
-    camera.fov = isMobile ? 42 : 32;
     camera.updateProjectionMatrix();
   }
   window.addEventListener('resize', resize);
@@ -240,7 +214,11 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
       dragV = dx * 4.2;
       drag += dragV;
     });
-    const end = () => { dragging = false; document.documentElement.classList.remove('is-dragging'); };
+    const end = (e) => {
+      dragging = false;
+      if (e.type === 'pointercancel') dragV = 0;   // the finger was scrolling, not turning the car: no spin afterwards
+      document.documentElement.classList.remove('is-dragging');
+    };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
   }
@@ -252,7 +230,8 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
 
-  // Adaptive resolution: if the GPU can't hold ~45 fps, step the pixel ratio down
+  // Adaptive resolution: if the GPU can't hold ~26 fps, step the pixel ratio down. Not a higher limit:
+  // battery savers cap every page at 30 fps, and that must not blur the car on a fast machine.
   let dprSamples = 0, dprAcc = 0;
   function adaptQuality(rawDt) {
     if (rawDt > 0.25) return;                       // ignore tab switches / hitches
@@ -261,7 +240,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     const avg = dprAcc / dprSamples;
     dprSamples = 0; dprAcc = 0;
     const pr = renderer.getPixelRatio();
-    if (avg > 1 / 45 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); }
+    if (avg > 1 / 26 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); }
   }
 
   function frame() {
@@ -305,6 +284,25 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     renderer.render(scene, camera);
   }
 
+  /** One finished picture of a car, for the phone turntables (tools/render-turntables.mjs). Not used by the page. */
+  async function renderStill(name, { az, h, r, fov, lift, width, height }) {
+    if (name === 'van') await loadVan();
+    stop();
+    for (const key in cars) if (cars[key]) cars[key].rig.visible = key === name;
+    scene.environmentIntensity = CARS[name].light;
+    renderer.toneMappingExposure = 1;
+    dust.visible = false;                     // would flicker from one picture to the next
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    camera.fov = fov;
+    camera.aspect = width / height;
+    camera.position.set(Math.sin(az) * r, h, Math.cos(az) * r);
+    camera.lookAt(0, 0.5, 0);
+    camera.setViewOffset(width, height, 0, lift * height, width, height);
+    renderer.render(scene, camera);
+    return canvas.toDataURL('image/png');     // read in the same task, before the buffer is cleared
+  }
+
   function start() { if (running) return; running = true; clock.getDelta(); frame(); }
   function stop() { running = false; cancelAnimationFrame(raf); }
 
@@ -312,7 +310,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   renderer.compile(scene, camera);
 
   return {
-    start, stop, setMode, loadVan, setFrames, bindDrag,
+    start, stop, setMode, loadVan, bindDrag, renderStill,
     get running() { return running; },
     setExposure(v) { exposure = v; },
     get exposure() { return exposure; },
@@ -324,16 +322,13 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
    ========================================================================== */
 
 /** Paint, glass, metal… shared by both cars. They replace the materials exported from Blender. */
-function createMaterials(isMobile) {
+function createMaterials() {
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const phys = (o) => new THREE.MeshPhysicalMaterial(o);
   return {
     paint: phys({ color: '#060607', metalness: 1, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.03 }),
     chrome: std({ color: '#ffffff', metalness: 1, roughness: 0.18 }),
-    // Transmission costs a second scene pass, so phones get a tinted, reflective glass instead
-    glass: isMobile
-      ? phys({ color: '#0a0b0d', metalness: 0.9, roughness: 0.05, transparent: true, opacity: 0.55 })
-      : phys({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1 }),
+    glass: phys({ color: '#ffffff', metalness: 0.25, roughness: 0, transmission: 1 }),
     tint: std({ color: '#07080a', metalness: 0.6, roughness: 0.04, transparent: true, opacity: 0.86 }),
     gloss: std({ color: '#0a0b0d', metalness: 0.6, roughness: 0.16 }),
     trim: std({ color: '#0d0e10', metalness: 0.2, roughness: 0.5 }),

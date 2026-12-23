@@ -140,6 +140,9 @@ em { font-style: italic; font-family: var(--serif); font-weight: 300; color: var
 }
 html.no-webgl .stage { background: url("../assets/img/monaco-night.webp") center/cover; opacity: .55; }
 
+/* Phones: pictures of the cars, in the normal flow of the page, instead of the stage (js/turntable.js) */
+.turntable { display: none; }
+
 /* ---------- Grain ---------- */
 .grain {
   position: fixed; inset: -50%; z-index: 900; pointer-events: none; opacity: .07;
@@ -520,8 +523,7 @@ html.no-webgl .van__hint { display: none; }
 @media (max-width: 760px) {
   .mbar {
     display: flex; gap: 10px; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 700;
-    padding: 8px; border-radius: 999px; background: rgba(8,9,11,.82); border: 1px solid var(--line);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: 8px; border-radius: 999px; background: rgba(8,9,11,.94); border: 1px solid var(--line);
     transform: translateY(140%); transition: transform .5s var(--ease);
   }
   .mbar.is-visible { transform: none; }
@@ -607,6 +609,21 @@ html.no-webgl .van__hint { display: none; }
   .menu__contact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .menu__contact .btn { justify-content: center; gap: 10px; }
   .menu__meta { margin: 8px 0 0; justify-content: space-between; font-size: 10px; }
+  /* No WebGL and no costly paint effects on phones: they are what made scrolling slow on older ones */
+  .stage, .grain { display: none; }
+  .glass, .btn--ghost, .header::after { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .glass { background: rgba(16,18,22,.94); }
+  .header::after { background: rgba(8,9,11,.94); }
+  .dcard__img img, .reserve__bg img, .menu__media img { filter: none; }
+
+  /* The car sits in the middle of the height the text leaves (28vw is about half the picture). On short screens
+     it stops at the header, so the roof is never cut; only the reflection goes behind the text. */
+  .hero, .van__pin { flex-direction: column; align-items: stretch; justify-content: flex-end; background: var(--ink); }
+  .turntable { display: block; position: relative; flex: 1 1 0; min-height: 0; margin: 72px calc(var(--gutter) * -1) 0; }
+  .turntable__car { position: absolute; left: 0; right: 0; top: max(-6px, 50% - 28vw); aspect-ratio: 1080 / 660; }
+  .turntable__car > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .turntable__car::after { content: ""; position: absolute; inset: 58% 0 0; background: linear-gradient(rgba(8,9,11,0), var(--ink) 88%); }
+
   .hero { padding-bottom: 32px; min-height: 520px; }
   .hero__coords, .hero__scroll { display: none; }
   .hero__title { font-size: clamp(50px, 15vw, 80px); }
@@ -652,9 +669,9 @@ html.no-webgl .van__hint { display: none; }
   .fcar__specs li:last-child b { color: var(--gold); }
 
   .van { height: 200vh; }
-  .van::before, .van::after { height: 10vh; }    /* the van moves with the section here: keep the fades off it */
-  .van__pin { align-items: flex-end; padding-bottom: 112px; }
-  .van__copy { max-width: none; }
+  .van::before, .van::after { display: none; }
+  .van__pin { padding-bottom: 112px; }
+  .van__copy { max-width: none; position: relative; }
   .van__lede { margin: 16px 0 0; font-size: 15px; line-height: 1.55; }
   .van__copy .btn { margin-top: 22px; }
   .van__copy .eyebrow { margin-bottom: 14px; }
@@ -671,7 +688,8 @@ html.no-webgl .van__hint { display: none; }
     linear-gradient(to bottom, rgba(8,9,11,.7) 0%, rgba(8,9,11,.25) 30%, rgba(8,9,11,0) 45%, rgba(8,9,11,0) 72%, var(--ink) 100%); }
   .night__copy { margin-top: 104px; }   /* clears the fixed header */
   .night__title { font-size: clamp(38px, 11.5vw, 56px); }
-  .night__video { filter: saturate(1.1) contrast(1.06); }
+  .night__frame { clip-path: none; border-radius: 24px; overflow: hidden; will-change: transform; }
+  .night__video { filter: none; transform: none; }
   .svc-grid { grid-template-columns: 1fr; }
   .svc:first-child { grid-column: auto; }
   .svc { min-height: 0; }
@@ -690,11 +708,14 @@ html.no-webgl .van__hint { display: none; }
 
   .footer__grid { grid-template-columns: 1fr 1fr; }
 }
-/* Small phones (iPhone SE size): the van needs the room more than the figures, which the fleet cards already show.
-   device-height because it stays the same when the browser toolbar collapses; max-height would make the text jump. */
-@media (max-width: 760px) and (max-device-height: 700px) {
+/* Smaller phones (up to iPhone mini and 360 × 800 Android): the van needs the room more than the figures, which the
+   fleet cards already show. device-height stays the same when the browser toolbar collapses; max-height would make the text jump. */
+@media (max-width: 760px) and (max-device-height: 820px) {
   .van__pin { padding-bottom: 34px; }
-  .van__specs { display: none; }
+  .van__specs, .van__copy .eyebrow { display: none; }
+}
+@media (max-width: 760px) and (max-device-height: 600px) {
+  .van__lede { display: none; }
 }
 
 
