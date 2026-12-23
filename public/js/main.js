@@ -4,7 +4,6 @@
    ========================================================================== */
 import { loadPricing, quote, euro, routeKm, routeMinutes } from './pricing.js';
 import { initBooking } from './booking.js';
-import { createTurntable } from './turntable.js';
 import { t } from './i18n.js';
 
 const { gsap, ScrollTrigger, Lenis } = window;
@@ -47,7 +46,6 @@ const loaderTick = gsap.ticker.add(() => {
 });
 
 let stage = null;
-let stageRequest = null;     // set once the 3D stage has been asked for
 let pricing = null;
 let booking = null;
 
@@ -61,8 +59,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const pricingP = loadPricing().catch(() => null);
   const fontsP = document.fonts?.ready ?? Promise.resolve();
 
-  if (!isMobile()) stageRequest = loadStage();   // phones show the turntables instead (see turntable.js)
-  const stageP = stageRequest ?? Promise.resolve(null);
+  const stageP = loadStage();
 
   const LATE = Symbol('late');
   const early = await Promise.race([stageP, sleep(Math.max(0, LOADER_MAX - performance.now())).then(() => LATE)]);
@@ -114,7 +111,8 @@ function fadeInStage(delay) {
 /** Everything that needs the WebGL stage. Runs at boot, or later if the car loads after the intro. */
 function attachStage() {
   initStageScroll();
-  stage.bindDrag($('.van'));
+  const hint = $('.van__hint');
+  stage.bindDrag($('.van'), { onTurn: () => hint.classList.add('is-done') });
 }
 
 /* ---------- Intro: loader out, lights on, headline in ---------- */
@@ -132,7 +130,6 @@ function intro() {
     .add(() => { document.body.classList.remove('is-loading'); lenis?.start(); }, '-=0.6');
 
   if (stage) fadeInStage(0.5);
-  if (isMobile()) tl.from('.hero .turntable', { opacity: 0, duration: 1.6, ease: 'power2.out' }, 0.9);
 
   tl.from('.hero__title .word', { yPercent: 110, rotate: 4, duration: 1.4, stagger: 0.08, ease: 'expo.out' }, 1.1)
     .from('.hero .eyebrow', { opacity: 0, x: -20, duration: 1, ease: 'expo.out' }, 1.3)
@@ -193,8 +190,6 @@ function initUI() {
   initDestinations();            // creates the only GSAP pin — must exist before other triggers measure
   initHeroDrift();
   if (stage) attachStage();
-  if (isMobile()) initTurntables();
-  phoneQuery.addEventListener('change', onLayoutChange);
   initHeader();
   initMenu();
   initAnchors();
@@ -240,36 +235,48 @@ function initHeroDrift() {
   gsap.to('.hero__route', { yPercent: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '60% top', scrub: true } });
 }
 
-/* ---------- Turning cars on phones ---------- */
-let turntablesReady = false;
-function initTurntables() {
-  if (turntablesReady || reduced) return;     // reduced motion: the first picture simply stays
-  turntablesReady = true;
-  const hero = createTurntable($('.hero .turntable')), van = createTurntable($('.van .turntable'));
-  hero.load();
-  ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', onUpdate: (s) => hero.turnTo(s.progress * 1.4) });
-  // The van's pictures download about two screens ahead, so they are there when it scrolls into view
-  ScrollTrigger.create({ trigger: '.van', start: 'top 300%', once: true, onEnter: van.load });
-  ScrollTrigger.create({ trigger: '.van', start: 'top 40%', end: 'bottom bottom', onUpdate: (s) => van.turnTo(s.progress) });
-}
-
-/** A window dragged across the phone breakpoint, or a small tablet rotated */
-function onLayoutChange() {
-  if (isMobile()) initTurntables();
-  else if (!stageRequest) attachLateStage(stageRequest = loadStage());
-}
-
 /* ---------- WebGL stage ↔ scroll ---------- */
 function initStageScroll() {
-  let heroP = 0, vanQ = 0, heroOn = true, vanOn = false;
+  const home = $('.stage'), dock = $('.van__stage'), canvas = $('#gl');
+  let heroP = 0, vanQ = 0, vanPinned = 0, heroOn = true, vanOn = false, vanNear = false;
 
   const sync = () => {
-    if (vanOn) stage.setMode('van', vanQ);
+    // Phones: around the van section the canvas lives inside it, next to the text, so the browser scrolls both as
+    // one block. Moving a fixed canvas from JavaScript instead always lags behind the text on a real iPhone.
+    const docked = isMobile() && vanNear;
+    const host = docked ? dock : home;
+    const moved = canvas.parentElement !== host;
+    if (moved) host.prepend(canvas);
+
+    if (vanOn || docked) stage.setMode('van', isMobile() ? vanPinned : vanQ);
     else stage.setMode('hero', heroP);
-    const shouldRun = (heroOn || vanOn) && !isMobile();
+    if (moved) { measure(); stage.settle(); }
+
+    const shouldRun = heroOn || vanOn;
     if (shouldRun && !stage.running) stage.start();
     if (!shouldRun && stage.running) stage.stop();
   };
+
+  // Phones: tell the stage how much room the text leaves for the car (header bottom → first line of text)
+  const measure = () => {
+    // offsetHeight, not the on-screen position: the header slides away while scrolling down
+    const header = $('.header')?.offsetHeight ?? 60, frames = {};
+    const content = $('.hero__content'), first = $('.hero .eyebrow');
+    if (content && first) {
+      // Position inside the hero, ignoring the scroll-driven drift of the copy
+      const drift = (gsap.getProperty(content, 'yPercent') / 100) * content.offsetHeight;
+      const top = first.getBoundingClientRect().top - $('.hero').getBoundingClientRect().top - drift;
+      frames.hero = [header / home.clientHeight, top / home.clientHeight];
+    }
+    if (dock.clientHeight) {
+      const text = $('.van__copy').getBoundingClientRect().top - dock.getBoundingClientRect().top;
+      frames.van = [(header + 8) / dock.clientHeight, (text - 14) / dock.clientHeight];
+      dock.style.setProperty('--text-top', `${text}px`);     // the floor fades out where the text begins
+    }
+    stage.setFrames(frames);
+  };
+  measure();
+  addEventListener('resize', debounce(() => { measure(); sync(); }, 150));
 
   ScrollTrigger.create({
     trigger: '.hero', start: 'top top', end: 'bottom top',
@@ -279,13 +286,26 @@ function initStageScroll() {
   ScrollTrigger.create({
     trigger: '.van', start: 'top bottom', end: 'bottom top',
     onUpdate: (s) => { vanQ = s.progress; sync(); },
-    onToggle: (s) => { vanOn = s.isActive; $('.stage').classList.toggle('is-van', s.isActive); sync(); },
+    onToggle: (s) => {
+      vanOn = s.isActive;
+      home.classList.toggle('is-van', s.isActive);
+      sync();
+      if (!vanOn && isMobile() && vanNear) stage.settle();   // ready on its best side for the next visit
+    },
   });
+  ScrollTrigger.create({ trigger: '.van', start: 'top top', end: 'bottom bottom', onUpdate: (s) => { vanPinned = s.progress; sync(); } });
 
   // The van downloads only for visitors who scroll towards it (about two screens before the section)
-  ScrollTrigger.create({ trigger: '.van', start: 'top 300%', once: true, onEnter: () => stage.loadVan() });
-
-  phoneQuery.addEventListener('change', sync);
+  ScrollTrigger.create({
+    trigger: '.van', start: 'top 300%', end: 'max',
+    onEnter: async () => {
+      vanNear = true;
+      sync();
+      await stage.loadVan();
+      if (isMobile() && vanNear && !vanOn) stage.settle();
+    },
+    onLeaveBack: () => { vanNear = false; sync(); },
+  });
 
   // Tab hidden → stop rendering
   document.addEventListener('visibilitychange', () => {

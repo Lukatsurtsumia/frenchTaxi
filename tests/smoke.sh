@@ -34,7 +34,6 @@ check() { # path expected-status text-that-must-appear
 }
 check /                     200 '<html lang="en"'
 check /fr/                  200 '<html lang="fr"'
-check /                     200 'data-frames="24" data-src="/assets/turntable/van/{n}.webp'
 check /legal                200 'Legal notice'
 check /fr/mentions-legales  200 'Mentions légales'
 check /privacy              200 ''

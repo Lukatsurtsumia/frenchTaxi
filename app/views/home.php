@@ -2,8 +2,7 @@
 <html lang="<?= lang() ?>" data-base="<?= e(site('base')) ?>">
 <head>
 <?php require __DIR__ . '/partials/meta.php'; ?>
-  <link rel="preload" href="<?= asset('assets/models/tucson.car') ?>" as="fetch" crossorigin media="(min-width: 761px)">
-  <link rel="preload" href="<?= asset('assets/turntable/hero/00.webp') ?>" as="image" media="(max-width: 760px)">
+  <link rel="preload" href="<?= asset('assets/models/tucson.car') ?>" as="fetch" crossorigin>
   <link rel="stylesheet" href="<?= asset('js/vendor/lenis.css') ?>">
 
   <script type="importmap">
@@ -40,7 +39,7 @@
     <div class="loader__panel loader__panel--bottom"></div>
   </div>
 
-  <!-- ░░ Persistent WebGL stage (hero + van), larger screens only ░░ -->
+  <!-- ░░ Persistent WebGL stage (hero + van) ░░ -->
   <div class="stage" aria-hidden="true">
     <canvas id="gl"></canvas>
     <div class="stage__vignette"></div>
@@ -102,7 +101,6 @@
     <!-- ░░ 01 · Hero ░░ -->
     <section class="hero" id="top" data-stage="hero">
       <div class="hero__coords mono" aria-hidden="true">43.7384° N — 7.4246° E</div>
-      <?php $car = 'hero'; require __DIR__ . '/partials/turntable.php'; ?>
 
       <div class="hero__content">
         <p class="eyebrow mono"><span class="eyebrow__line"></span><?= t('hero.eyebrow') ?></p>
@@ -303,7 +301,7 @@
     <!-- ░░ 05 · Van — 3D showcase (stage visible) ░░ -->
     <section class="van" id="van" data-stage="van">
       <div class="van__pin">
-        <?php $car = 'van'; require __DIR__ . '/partials/turntable.php'; ?>
+        <div class="van__stage" aria-hidden="true"></div><!-- phones: main.js moves the 3D canvas in here -->
         <div class="van__copy">
           <p class="eyebrow mono"><span class="eyebrow__line"></span><?= t('van.eyebrow') ?></p>
           <h2 class="h2"><?= t('van.title') ?></h2>

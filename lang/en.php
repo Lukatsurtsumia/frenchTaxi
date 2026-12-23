@@ -101,7 +101,7 @@ return [
         'cta' => 'Book your journey',
         'specs' => 'Specifications',
         'wait' => 'Free airport wait',
-        'drag' => 'Drag to turn',
+        'drag' => 'Drag to turn 360°',
     ],
 
     'night' => [

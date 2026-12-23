@@ -100,7 +100,7 @@ return [
         'cta' => 'Réserver votre trajet',
         'specs' => 'Caractéristiques',
         'wait' => 'Attente aéroport offerte',
-        'drag' => 'Glissez pour tourner',
+        'drag' => 'Glissez pour tourner à 360°',
     ],
 
     'night' => [

@@ -58,7 +58,6 @@ public/
   js/booking.js           ← reservation flow
   js/i18n.js              ← t(), url(), plural() for the browser (strings come from lang/*.php)
   js/pricing.js           ← fare engine (mirrored 1:1 in api/book.php)
-  js/turntable.js         ← turning cars on phones (pre-rendered pictures)
   js/vendor/              ← three r171, GSAP 3, Lenis, Draco decoder (self-hosted, no CDN)
   api/book.php            ← validates, re-prices, rate-limits, stores, optional email
   api/pricing.php         ← serves config/pricing.json to the browser
@@ -70,8 +69,8 @@ public/
 - **One persistent WebGL stage.** The Hyundai Tucson appears in the hero, then the Mercedes van in its own section, so the page reads as one continuous scene. Opaque sections pass over the stage like curtains. Rendering pauses when the stage isn't visible.
 - **Studio lighting without HDR files.** Emissive softboxes are baked into a PMREM environment, which gives the crisp highlight lines on the paint. The floor has a mirrored-twin reflection, a gold turntable ring and drifting dust particles.
 - **Interaction.** Drag to orbit, an instant fixed-fare quote in the hero that hands the route to the booking form, a sticky "Book" bar on phones, and a scroll-driven camera path (front ¾ → nose → side profile → rear ¾).
-- **Phones.** No WebGL: the cars are pictures rendered from the same models (`tools/render-turntables.mjs`) that turn as the page scrolls, so three.js is never downloaded and old phones scroll smoothly.
-- **Adaptive quality.** If a computer or tablet can't hold about 26 fps, the renderer steps its resolution down. Without WebGL the page falls back to a static photo.
+- **Phones.** The same live 3D cars. For the van section the canvas moves into the page next to the text, so the two always scroll as one, and a sideways swipe turns the van all the way round.
+- **Adaptive quality.** If a device can't hold about 26 fps, the renderer steps its resolution down. Without WebGL the page falls back to a static photo.
 - **Motion design.** A preloader with a "lights on" exposure reveal, a manifesto that lights up word by word, horizontal destination travel with image parallax, fleet silhouettes drawn in gold line, the Monte-Carlo film expanding from a framed window to full screen, a magnetic cursor and buttons, and grain.
 - **Booking.**
   - Live fixed-fare quote with a night surcharge.

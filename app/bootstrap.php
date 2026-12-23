@@ -122,7 +122,7 @@ function asset(string $path): string
 function import_map(): string
 {
     $imports = ['three' => asset('js/vendor/three/three.module.min.js'), 'three/addons/' => asset('js/vendor/three/addons/')];
-    foreach (['booking', 'i18n', 'pricing', 'scene', 'turnstile', 'turntable'] as $module) {
+    foreach (['booking', 'i18n', 'pricing', 'scene', 'turnstile'] as $module) {
         $imports[site('base') . "js/$module.js"] = asset("js/$module.js");
     }
     return json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);

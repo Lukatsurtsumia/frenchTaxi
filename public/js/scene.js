@@ -3,7 +3,6 @@
    One persistent scene behind the page. The cars live in a dark studio lit by
    HDR softboxes; scroll position drives a damped camera rig between "hero" and
    "van" poses, and pointer drag orbits the car in the van pose.
-   Not used on phones, which show pictures of the same cars (see turntable.js).
    The hero car loads with the page; the van only when loadVan() is called.
    ========================================================================== */
 import * as THREE from 'three';
@@ -13,8 +12,13 @@ import { url } from './i18n.js';
 
 const INK = new THREE.Color('#08090b');
 const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const clamp01 = (v) => clamp(v, 0, 1);
 const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+// Rough on-screen size of the car seen from ¾, in metres (used to frame it on phones)
+const CAR_SPAN = 4.6, CAR_HEIGHT = 2.5;   // height includes the floor reflection
+const FOV = 32, PHONE_FOV = 42;
 
 /* The cars. `light`: strength of the studio lights on this car. `length`: the model is scaled to this many metres, to suit the camera poses rather than real life.
    `materials`: model material name → one of our shared materials (see createMaterials); others keep their own.
@@ -40,9 +44,18 @@ const CARS = {
 const WHEELS = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
 
 export async function createStage(canvas, { onProgress = () => {} } = {}) {
+  // Re-evaluated on every resize, so rotating a phone or resizing a window re-frames the car
+  const phoneQuery = matchMedia('(max-width: 760px)');
+  let onPhone = phoneQuery.matches;
+  // Phones: free space (fractions of the canvas height) between the header and the text, per pose.
+  // main.js measures it from the real layout, so the car fills that space on every phone size.
+  const frames = { hero: [0.1, 0.4], van: [0.15, 0.7] };
+
   /* ---------- Renderer ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  let quality = 1;                          // lowered by adaptQuality() on slow devices
+  // Phones: the van's canvas covers half the screen, so it can afford more pixels than the full-screen hero
+  const pixelRatio = () => Math.min(window.devicePixelRatio, onPhone ? (mode === 'van' ? 2.25 : 1.5) : 1.75) * quality;
   renderer.setClearColor(INK, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0;          // "lights off" until intro
@@ -52,7 +65,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   scene.background = INK;
   scene.fog = new THREE.Fog(INK, 9, 22);
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
 
   /* ---------- Studio environment: HDR softboxes baked into a PMREM ---------- */
   scene.environment = buildStudioEnvironment(renderer);
@@ -109,7 +122,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   scene.add(pool);
 
   /* ---------- Atmosphere: slow gold dust in the light ---------- */
-  const dust = makeDust(320);
+  const dust = makeDust(onPhone ? 160 : 320);
   scene.add(dust);
 
   /* ---------- Cars ---------- */
@@ -158,65 +171,113 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
 
   /* ---------- Camera rig (damped) ---------- */
   // Poses in spherical coords around the car: azimuth (rad), polar height (m), radius (m)
-  const rig = { az: 2.35, h: 1.15, r: 7.2, ty: 0.55, offX: 0, offY: 0 };
+  const rig = { az: 2.35, h: 1.15, r: 7.2, ty: 0.55, offX: 0, offY: 0, fov: FOV };
   const goal = { ...rig };
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   let mode = 'hero';
   let modeT = 0;
-  let drag = 0, dragV = 0, dragging = false, lastX = 0;
+  let drag = 0, dragV = 0, dragging = false;
   let wheelSpin = 0;
 
   const poses = {
     hero(p) {
       const e = ease(p);
+      if (onPhone) return { az: lerp(2.3, 1.45, e), h: lerp(1.35, 0.7, e), ty: 0.5, offX: 0, ...phoneHero(frames.hero, lerp(1, 0.85, e)) };
       return {
         az: lerp(2.7, 1.45, e), h: lerp(1.35, 0.7, e), r: lerp(9.6, 6.6, e),
-        ty: 0.5, offX: lerp(-0.02, -0.04, e), offY: lerp(0.1, 0.02, e),
+        ty: 0.5, offX: lerp(-0.02, -0.04, e), offY: lerp(0.1, 0.02, e), fov: FOV,
       };
     },
     van(q) {
+      // Phones open on the front ¾ with the whole van in view; scrolling turns it, a finger turns it all the way round
+      if (onPhone) return { az: lerp(2.7, 1.3, q) + drag, h: lerp(1.5, 1.05, q), ty: 0.5, offX: 0, ...phoneVan(frames.van) };
       return {
         // front-left ¾ → nose → right-side profile → rear ¾, as the section scrolls
         az: lerp(4.0, 0.9, q) + drag, h: lerp(1.7, 0.8, q),
-        r: lerp(9.2, 8.4, Math.sin(q * Math.PI)), ty: 0.5, offX: -0.19, offY: 0.03,
+        r: lerp(9.2, 8.4, Math.sin(q * Math.PI)), ty: 0.5, offX: -0.19, offY: 0.03, fov: FOV,
       };
     },
   };
 
   function setMode(next, t) { mode = next; modeT = clamp01(t); }
 
-  function resize() {
+  /** Phone hero: pick the camera distance so the car (with its reflection) fits the free band, and centre it there. */
+  function phoneHero([top, bottom], zoom) {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(PHONE_FOV / 2));
+    const band = Math.max(0.18, bottom - top);
+    const rWidth = CAR_SPAN / (0.9 * 2 * tanV * camera.aspect);   // car ≈ 90 % of the screen width…
+    const rHeight = CAR_HEIGHT / (band * 0.95 * 2 * tanV);        // …unless the band is too short for that
+    return { r: Math.max(rWidth, rHeight) * zoom, offY: 0.5 - (top + bottom) / 2 + 0.03, fov: PHONE_FOV };
+  }
+
+  /** Phone van: the camera keeps its distance (studio lights and fog as on desktop); the lens is chosen to fit the band. */
+  function phoneVan([top, bottom]) {
+    const r = 9.4, body = 2.05;                                   // body: roof to ground, plus a little air
+    const tanWidth = 5.35 / (2 * r) / camera.aspect;              // the van side-on, nose to tail, inside the width
+    const tanHeight = body / (2 * r * Math.max(0.3, bottom - top));
+    const tanV = Math.max(tanWidth, tanHeight);
+    const metre = 1 / (2 * r * tanV);                             // one metre, as a fraction of the canvas height
+    // The camera looks at 0.5 m; put the middle of the body (≈ 0.95 m) in the middle of the band
+    return { r, offY: 0.5 - (top + bottom) / 2 - 0.45 * metre, fov: THREE.MathUtils.radToDeg(Math.atan(tanV)) * 2 };
+  }
+  function setFrames(next) { Object.assign(frames, next); }
+
+  /** Fit the drawing buffer to the canvas element. Setting a size clears the picture, so only when it really changed. */
+  let size = '';
+  function fitCanvas() {
+    onPhone = phoneQuery.matches;
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
+    const pr = pixelRatio();
+    if (size === `${w} ${h} ${pr}`) return false;
+    size = `${w} ${h} ${pr}`;
+    renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    return true;
   }
+  function resize() { if (fitCanvas() && running) draw(0); }
   window.addEventListener('resize', resize);
-  resize();
 
   window.addEventListener('pointermove', (e) => {
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
 
-  function bindDrag(el) {
-    el.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a,button,input,select,textarea')) return;
-      dragging = true; lastX = e.clientX; dragV = 0;
+  /** Turn the van by dragging, all the way round. Needs `touch-action: pan-y` on el, so vertical swipes keep scrolling the page. */
+  function bindDrag(el, { onTurn = () => {} } = {}) {
+    let start = null, lastX = 0, lastT = 0;
+    const begin = (e) => {
+      dragging = true; lastX = e.clientX; lastT = e.timeStamp; dragV = 0;
       el.setPointerCapture?.(e.pointerId);
       document.documentElement.classList.add('is-dragging');
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.target.closest('a,button,input,select,textarea')) return;
+      start = { x: e.clientX, y: e.clientY };
+      if (e.pointerType !== 'touch') begin(e);
     });
     el.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const dx = (e.clientX - lastX) / window.innerWidth;
-      lastX = e.clientX;
-      dragV = dx * 4.2;
-      drag += dragV;
+      if (!start || !e.isPrimary) return;
+      if (!dragging) {
+        // A finger only turns the van once it clearly moves sideways; anything else is the page scrolling
+        const dx = Math.abs(e.clientX - start.x), dy = Math.abs(e.clientY - start.y);
+        if (dx > 6 && dx > dy) begin(e);
+        return;
+      }
+      const turn = ((e.clientX - lastX) / window.innerWidth) * (onPhone ? 5.2 : 4.2);
+      // Speed per 60 Hz frame, so the after-spin is the same on slow and fast screens
+      dragV = clamp(turn / Math.max(1, (e.timeStamp - lastT) / 16.7), -0.16, 0.16);
+      lastX = e.clientX; lastT = e.timeStamp;
+      drag += turn;
+      if (turn) onTurn();
     });
     const end = (e) => {
-      dragging = false;
-      if (e.type === 'pointercancel') dragV = 0;   // the finger was scrolling, not turning the car: no spin afterwards
+      if (!start || !e.isPrimary) return;
+      // The browser took the gesture over for scrolling, or the finger rested before lifting: no spin afterwards
+      if (e.type === 'pointercancel' || e.timeStamp - lastT > 80) dragV = 0;
+      start = null; dragging = false;
       document.documentElement.classList.remove('is-dragging');
     };
     el.addEventListener('pointerup', end);
@@ -227,11 +288,13 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   const clock = new THREE.Clock();
   let running = false;
   let raf = 0;
+  resize();
   const camPos = new THREE.Vector3();
   const look = new THREE.Vector3();
 
   // Adaptive resolution: if the GPU can't hold ~26 fps, step the pixel ratio down. Not a higher limit:
   // battery savers cap every page at 30 fps, and that must not blur the car on a fast machine.
+  // Phones stop at 70 %: below that the edges look jagged, which is worse than a few frames less.
   let dprSamples = 0, dprAcc = 0;
   function adaptQuality(rawDt) {
     if (rawDt > 0.25) return;                       // ignore tab switches / hitches
@@ -239,18 +302,21 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     if (dprSamples < 90) return;
     const avg = dprAcc / dprSamples;
     dprSamples = 0; dprAcc = 0;
-    const pr = renderer.getPixelRatio();
-    if (avg > 1 / 26 && pr > 1) { renderer.setPixelRatio(Math.max(1, pr - 0.25)); resize(); }
+    if (avg > 1 / 26 && quality > 0.7) { quality -= 0.15; resize(); }
   }
 
   function frame() {
     raf = requestAnimationFrame(frame);
     const rawDt = clock.getDelta();
     adaptQuality(rawDt);
+    draw(rawDt);
+  }
+
+  function draw(rawDt) {
     const dt = Math.min(rawDt, 0.05);
     const t = clock.elapsedTime;
 
-    if (!dragging) { drag += dragV; dragV *= 0.93; }
+    if (!dragging) { drag += dragV * dt * 60; dragV *= Math.pow(0.93, dt * 60); }
 
     Object.assign(goal, poses[mode](modeT));
     pointer.sx = lerp(pointer.sx, pointer.x, 0.04);
@@ -266,6 +332,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     look.set(0, rig.ty, 0);
     camera.lookAt(look);
 
+    camera.fov = rig.fov;                       // setViewOffset() below applies it
     // Compose the car off-centre without moving the world (keeps orbit clean)
     const w = renderer.domElement.width, hgt = renderer.domElement.height;
     camera.setViewOffset(w, hgt, rig.offX * w, rig.offY * hgt, w, hgt);
@@ -284,23 +351,15 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
     renderer.render(scene, camera);
   }
 
-  /** One finished picture of a car, for the phone turntables (tools/render-turntables.mjs). Not used by the page. */
-  async function renderStill(name, { az, h, r, fov, lift, width, height }) {
-    if (name === 'van') await loadVan();
-    stop();
-    for (const key in cars) if (cars[key]) cars[key].rig.visible = key === name;
-    scene.environmentIntensity = CARS[name].light;
-    renderer.toneMappingExposure = 1;
-    dust.visible = false;                     // would flicker from one picture to the next
-    renderer.setPixelRatio(1);
-    renderer.setSize(width, height, false);
-    camera.fov = fov;
-    camera.aspect = width / height;
-    camera.position.set(Math.sin(az) * r, h, Math.cos(az) * r);
-    camera.lookAt(0, 0.5, 0);
-    camera.setViewOffset(width, height, 0, lift * height, width, height);
-    renderer.render(scene, camera);
-    return canvas.toDataURL('image/png');     // read in the same task, before the buffer is cleared
+  /** Back to the opening pose, lights up, drawn once: called while the van is still off screen, so it scrolls in ready. */
+  function settle() {
+    drag = dragV = 0;
+    fitCanvas();
+    Object.assign(goal, poses[mode](modeT));
+    Object.assign(rig, goal);
+    showCar(mode, 0);
+    reveal = 1;
+    draw(0);
   }
 
   function start() { if (running) return; running = true; clock.getDelta(); frame(); }
@@ -310,7 +369,7 @@ export async function createStage(canvas, { onProgress = () => {} } = {}) {
   renderer.compile(scene, camera);
 
   return {
-    start, stop, setMode, loadVan, bindDrag, renderStill,
+    start, stop, setMode, setFrames, settle, loadVan, bindDrag,
     get running() { return running; },
     setExposure(v) { exposure = v; },
     get exposure() { return exposure; },
