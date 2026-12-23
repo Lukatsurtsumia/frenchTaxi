@@ -4,6 +4,7 @@
  * Expects $page (route name or null for 404), $heading, $bodyHtml.
  */
 $canonicalPage = $page ?? 'home';
+$anchorBase = route('home');   // not based on $page: the 404 page counts as 'home' there
 ?>
 <!doctype html>
 <html lang="<?= lang() ?>">

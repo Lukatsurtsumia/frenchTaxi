@@ -41,7 +41,7 @@ check /privacy              200 ''
 check /fr/confidentialite   200 ''
 check /terms                200 ''
 check /fr/conditions        200 ''
-check /does-not-exist       404 ''
+check /does-not-exist       404 'href="/#fleet"'
 check /sitemap.xml          200 'hreflang="fr"'
 check /api/pricing.php      200 '"locations"'
 

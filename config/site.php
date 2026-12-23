@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 return [
     // Public URL of the live site, no trailing slash (used for canonical/hreflang tags and the sitemap)
-    'url'  => 'https://noirazur.boxeros.app',          // TODO real domain
+    'url'  => 'https://frenchtaxi.boxeros.app',          // TODO real domain
     // Path the site is served from: '/' at the domain root
     'base' => '/',
 

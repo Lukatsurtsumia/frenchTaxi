@@ -435,8 +435,8 @@
                 <div class="field"><label for="b-time"><?= t('reserve.time') ?></label><div class="select"><select id="b-time" name="time" required></select></div></div>
               </div>
               <div class="grid-2">
-                <div class="field"><label><?= t('reserve.guests') ?></label><div class="stepper" data-stepper="pax"><button type="button" aria-label="<?= t('reserve.fewer_guests') ?>">−</button><input type="number" name="pax" value="2" min="1" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_guests') ?>">+</button></div></div>
-                <div class="field"><label><?= t('reserve.bags') ?></label><div class="stepper" data-stepper="bags"><button type="button" aria-label="<?= t('reserve.fewer_bags') ?>">−</button><input type="number" name="bags" value="2" min="0" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_bags') ?>">+</button></div></div>
+                <div class="field"><label for="b-pax"><?= t('reserve.guests') ?></label><div class="stepper" data-stepper="pax"><button type="button" aria-label="<?= t('reserve.fewer_guests') ?>">−</button><input type="number" id="b-pax" name="pax" value="2" min="1" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_guests') ?>">+</button></div></div>
+                <div class="field"><label for="b-bags"><?= t('reserve.bags') ?></label><div class="stepper" data-stepper="bags"><button type="button" aria-label="<?= t('reserve.fewer_bags') ?>">−</button><input type="number" id="b-bags" name="bags" value="2" min="0" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_bags') ?>">+</button></div></div>
               </div>
               <div class="field"><label for="b-flight"><?= t('reserve.flight') ?></label><input type="text" id="b-flight" name="flight" placeholder="<?= t('reserve.flight_ph') ?>" autocomplete="off"></div>
               <p class="book__note mono" data-out="night" hidden><?= t('reserve.night') ?></p>

@@ -1,6 +1,6 @@
 <?php
-/** Site footer. Expects $page; in-page anchors point back to the home page on other pages. */
-$h = $page === 'home' ? '' : route('home');
+/** Site footer. Expects $page. Pages other than home set $anchorBase, so the section links lead back to the home page. */
+$h = $anchorBase ?? '';
 ?>
   <footer class="footer">
     <div class="container">
