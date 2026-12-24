@@ -35,6 +35,17 @@ const scrollTo = (target) => {
   else $(target)?.scrollIntoView({ behavior: 'smooth' });
 };
 
+/** After booking, bring the whole confirmation on screen; stay still when it already is */
+const showConfirmation = () => {
+  const top = $('.header').offsetHeight + 12;
+  const card = $('#book').getBoundingClientRect();
+  const lastButton = $('#book [data-action="new"]').getBoundingClientRect();
+  if (card.top >= top && lastButton.bottom <= innerHeight) return;
+  const y = scrollY + card.top - top;
+  if (lenis) lenis.scrollTo(y, { duration: 0.8 });
+  else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+};
+
 /* ---------- Boot ---------- */
 const loaderCount = $('.loader__count');
 const loaderLine = $('.loader__line span');
@@ -71,7 +82,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   if (pricing) {
     fillFares(pricing);
-    booking = initBooking($('#book'), pricing);
+    booking = initBooking($('#book'), pricing, { onDone: showConfirmation });
     initQuickQuote(pricing);
   }
   initUI();

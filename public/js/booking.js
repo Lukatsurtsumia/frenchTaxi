@@ -6,7 +6,8 @@ import { quote, routeKm, routeMinutes, isNight, euro } from './pricing.js';
 import { t, url, lang, plural, whatsapp, phone, turnstileKey } from './i18n.js';
 import { createTurnstile } from './turnstile.js';
 
-export function initBooking(form, cfg) {
+/** onDone: called once the confirmation is on screen, so the page can bring it into view */
+export function initBooking(form, cfg, { onDone } = {}) {
   const $ = (s) => form.querySelector(s);
   const $$ = (s) => [...form.querySelectorAll(s)];
   const out = (k) => form.querySelector(`[data-out="${k}"]`);
@@ -107,7 +108,8 @@ export function initBooking(form, cfg) {
       state.cls = options[0]?.id ?? null;
     }
 
-    if (rerenderCars && state.step === 3) renderCars();
+    // Also while the step is hidden: all steps share one height (see .book__viewport), so step 3 must be filled from the start
+    if (rerenderCars) renderCars();
 
     const route = `${cfg.byId[state.from].short} → ${cfg.byId[state.to].short}`;
     let price = '—', label = route;
@@ -159,6 +161,8 @@ export function initBooking(form, cfg) {
   function clearInvalid() { err.textContent = ''; $$('.is-invalid').forEach((x) => x.classList.remove('is-invalid')); }
 
   function go(n) {
+    // The confirmation takes over the form's current height, so the page below it does not move
+    form.style.minHeight = n === 5 ? `${form.offsetHeight}px` : '';
     state.step = n;
     $$('.book__step').forEach((s) => s.classList.toggle('is-active', +s.dataset.step === n));
     steps.forEach((li, i) => { li.classList.toggle('is-active', i + 1 === n); li.classList.toggle('is-done', i + 1 < n); });
@@ -189,7 +193,7 @@ export function initBooking(form, cfg) {
     const payload = {
       ...state,
       name: $('#b-name').value.trim(), phone: $('#b-phone').value.trim(), email: $('#b-email').value.trim(),
-      flight: $('#b-flight').value.trim(), notes: $('#b-notes').value.trim(),
+      notes: $('#b-notes').value.trim(),
       company_website: form.company_website.value, terms: form.terms.checked, quotedTotal: q.total, lang,
       turnstile: await captcha.token(),
     };
@@ -213,30 +217,38 @@ export function initBooking(form, cfg) {
       if (state.step === 4) $('[data-action="next"] span').textContent = t('confirm');
     }
 
+    out('seal').toggleAttribute('hidden', offline);
+    out('doneTitle').textContent = t(offline ? 'not_sent' : 'received');
+    out('doneRoute').textContent = `${cfg.byId[state.from].short} → ${cfg.byId[state.to].short}`;
+    out('doneWhen').textContent = `${pickupText()} · ${euro(total)}`;
     out('ref').textContent = ref;
-    out('received').hidden = offline;
     if (offline) out('doneText').textContent = whatsapp ? t('offline') : t('offline_phone', { phone });
-    else out('doneText').textContent = t(emailed ? 'done' : 'done_noemail', { total: euro(total), email: payload.email });
+    else out('doneText').textContent = t(emailed ? 'done' : 'done_noemail', { email: payload.email });
 
     // Free alternative to the paid WhatsApp API: the guest sends the booking from their own WhatsApp
     out('whatsapp').hidden = !whatsapp;
     out('waHint').hidden = !whatsapp || offline;   // the offline text already asks for it
     if (whatsapp) out('whatsapp').href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage(ref, total, payload))}`;
     go(5);
+    out('doneTitle').focus({ preventScroll: true });   // the button that had focus is gone
+    onDone?.();
+  }
+
+  /** "25/12/2026 at 10:00" */
+  function pickupText() {
+    return `${state.date.split('-').reverse().join('/')} ${t('wa_at')} ${state.time}`;
   }
 
   /** The booking as a plain-text chat message, in the guest's language; empty fields are left out */
   function whatsappMessage(ref, total, guest) {
     const extras = state.extras.map((id) => cfg.extras.find((e) => e.id === id)?.name).filter(Boolean);
-    const [y, m, d] = state.date.split('-');
     return [
       t('wa_hello', { ref }),
       '',
       `${cfg.byId[state.from].name} → ${cfg.byId[state.to].name}`,
-      `${d}/${m}/${y} ${t('wa_at')} ${state.time}`,
+      pickupText(),
       `${cfg.classById[state.cls].name} · ${plural(state.pax, 'guest')}, ${plural(state.bags, 'bag')}`,
       extras.length ? `${t('wa_extras')} ${extras.join(', ')}` : null,
-      guest.flight ? `${t('wa_flight')} ${guest.flight}` : null,
       `${t('wa_total')} ${euro(total)}`,
       '',
       `${guest.name} · ${guest.phone}`,

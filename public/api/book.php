@@ -106,7 +106,6 @@ $extras = array_values(array_unique(array_filter((array) ($in['extras'] ?? []), 
 $name   = str($in, 'name', 120);
 $phone  = str($in, 'phone', 30);
 $email  = str($in, 'email', 160);
-$flight = str($in, 'flight', 60);
 $notes  = str($in, 'notes', 600);
 
 /* ---------- Validation ---------- */
@@ -154,7 +153,7 @@ $booking = [
     'class' => $c['name'], 'pax' => $pax, 'bags' => $bags, 'extras' => $extras,
     'km' => round($km), 'total' => $total, 'currency' => $cfg['currency'],
     'clientQuoted' => (int) ($in['quotedTotal'] ?? 0),
-    'name' => $name, 'phone' => $phone, 'email' => $email, 'flight' => $flight, 'notes' => $notes,
+    'name' => $name, 'phone' => $phone, 'email' => $email, 'notes' => $notes,
     'lang' => lang(),
     'ipHash' => hash('sha256', $ip),
 ];
@@ -171,7 +170,7 @@ if (site('mail.to')) {
     // Concierge copy: always English, all details, Reply-To = customer
     $route = "{$booking['from']} → {$booking['to']}";
     $body  = "New reservation $ref (" . strtoupper(lang()) . ")\n\n$route\n{$when->format('D d M Y, H:i')}\n{$c['name']} · {$pax} guests · {$bags} bags\n"
-           . 'Extras: ' . ($extras ? implode(', ', $extras) : '—') . "\nTotal: €$total\n\n$name\n$phone\n$email\nFlight/yacht: $flight\nNotes: $notes\n";
+           . 'Extras: ' . ($extras ? implode(', ', $extras) : '—') . "\nTotal: €$total\n\n$name\n$phone\n$email\nNotes: $notes\n";
     send_mail((string) site('mail.to'), "Reservation $ref — $route", $body, $email);
 
     // Customer copy, in their language, Reply-To = concierge
@@ -188,7 +187,6 @@ if (site('mail.to')) {
             txt('email.car') . $sep . $c['name'] . ' (' . $local($c, 'model') . ')',
             txt('email.party') . $sep . txt('email.party_v', ['pax' => $pax, 'bags' => $bags]),
             txt('email.extras') . $sep . ($extras ? implode(', ', array_map(fn($e) => $local($ext[$e], 'name'), $extras)) : $none),
-            txt('email.flight') . $sep . ($flight !== '' ? $flight : $none),
             txt('email.total') . $sep . (lang() === 'fr' ? "$total €" : "€$total"),
             '', txt('email.change', ['hours' => site('policy.free_cancel_hours'), 'phone' => site('contact.phone')]),
             '', txt('email.sign'), site('url'),

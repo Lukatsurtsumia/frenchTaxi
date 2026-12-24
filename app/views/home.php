@@ -438,7 +438,6 @@
                 <div class="field"><label for="b-pax"><?= t('reserve.guests') ?></label><div class="stepper" data-stepper="pax"><button type="button" aria-label="<?= t('reserve.fewer_guests') ?>">−</button><input type="number" id="b-pax" name="pax" value="2" min="1" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_guests') ?>">+</button></div></div>
                 <div class="field"><label for="b-bags"><?= t('reserve.bags') ?></label><div class="stepper" data-stepper="bags"><button type="button" aria-label="<?= t('reserve.fewer_bags') ?>">−</button><input type="number" id="b-bags" name="bags" value="2" min="0" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_bags') ?>">+</button></div></div>
               </div>
-              <div class="field"><label for="b-flight"><?= t('reserve.flight') ?></label><input type="text" id="b-flight" name="flight" placeholder="<?= t('reserve.flight_ph') ?>" autocomplete="off"></div>
               <p class="book__note mono" data-out="night" hidden><?= t('reserve.night') ?></p>
             </fieldset>
 
@@ -465,17 +464,18 @@
 
             <!-- Done -->
             <div class="book__step book__done" data-step="5" aria-live="polite">
-              <div class="done__seal"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg></div>
-              <p class="mono muted" data-out="received"><?= t('reserve.received') ?></p>
-              <h3 class="done__ref" data-out="ref">NA-000000</h3>
-              <p class="done__text" data-out="doneText"><?= t('reserve.done_text') ?></p>
-              <p class="done__text" data-out="waHint" hidden><?= t('reserve.whatsapp_hint') ?></p>
+              <div class="done__seal" data-out="seal"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg></div>
+              <h3 class="done__title" data-out="doneTitle" tabindex="-1"><?= t('js.received') ?></h3>
+              <p class="done__trip"><span data-out="doneRoute"></span><span data-out="doneWhen"></span><span class="mono muted" data-out="ref"></span></p>
+              <p class="done__text" data-out="doneText"></p>
+              <p class="done__text done__text--next" data-out="waHint" hidden><?= t('reserve.whatsapp_hint') ?></p>
               <a class="btn btn--gold" data-out="whatsapp" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/></svg><span><?= t('reserve.whatsapp') ?></span></a>
-              <button type="button" class="btn btn--ghost" data-action="new"><span><?= t('reserve.new') ?></span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-action="new"><span><?= t('reserve.new') ?></span></button>
             </div>
           </div>
 
           <div class="book__bar">
+            <p class="book__err" role="alert"></p>
             <div class="book__total">
               <span class="mono muted" data-out="summary">NCE Airport → Monte-Carlo</span>
               <span class="book__price" data-out="price">€120</span>
@@ -485,7 +485,6 @@
               <button type="button" class="btn btn--gold" data-action="next" data-cursor="hover"><span><?= t('reserve.continue') ?></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </div>
           </div>
-          <p class="book__err mono" role="alert"></p>
         </form>
       </div>
     </section>
