@@ -98,7 +98,12 @@ export function initBooking(form, cfg, { onDone } = {}) {
     const km = sameRoute ? 0 : routeKm(cfg, state.from, state.to);
     out('distance').textContent = sameRoute ? '' : `≈ ${Math.round(km)} km`;
     out('duration').textContent = sameRoute ? '' : `≈ ${fmtMin(routeMinutes(km))}`;
-    out('night').hidden = !isNight(cfg, state.time);
+    // Pickup summary: the night note takes the place's line, so the box keeps its height
+    const night = isNight(cfg, state.time);
+    out('pickupWhen').textContent = state.date ? `${longDate(state.date)} ${t('wa_at')} ${state.time}` : t('err_date');
+    out('pickupWhere').textContent = cfg.byId[state.from].name;
+    out('pickupWhere').hidden = night;
+    out('night').hidden = !night;
 
     // If the chosen class no longer fits the party, switch to the cheapest one that does
     const fits = (k) => state.pax <= k.pax && state.bags <= k.bags;
@@ -281,6 +286,11 @@ export function initBooking(form, cfg, { onDone } = {}) {
       update();
     },
   };
+}
+
+/** "Friday 25 December" in the page's language */
+function longDate(iso) {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 function fmtMin(m) { return m >= 60 ? `${Math.floor(m / 60)} ${t('h')} ${String(m % 60).padStart(2, '0')}` : `${m} ${t('min')}`; }
