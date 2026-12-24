@@ -96,14 +96,14 @@ export function initBooking(form, cfg, { onDone } = {}) {
   function update(rerenderCars = true) {
     const sameRoute = state.from === state.to;
     const km = sameRoute ? 0 : routeKm(cfg, state.from, state.to);
-    out('distance').textContent = sameRoute ? '' : `≈ ${Math.round(km)} km`;
-    out('duration').textContent = sameRoute ? '' : `≈ ${fmtMin(routeMinutes(km))}`;
-    // Pickup summary: the night note takes the place's line, so the box keeps its height
+    out('distance').textContent = sameRoute ? '—' : `≈ ${Math.round(km)} km`;
+    out('duration').textContent = sameRoute ? '—' : `≈ ${fmtMin(routeMinutes(km))}`;
+    out('pickupDay').textContent = state.date ? longDay(state.date) : '—';
+    out('pickupTimes').textContent = sameRoute ? state.time : t('pickup_times', { from: state.time, to: addMinutes(state.time, routeMinutes(km)) });
+    // The night note takes the label's line, so the box never changes height
     const night = isNight(cfg, state.time);
-    out('pickupWhen').textContent = state.date ? `${longDate(state.date)} ${t('wa_at')} ${state.time}` : t('err_date');
-    out('pickupWhere').textContent = cfg.byId[state.from].name;
-    out('pickupWhere').hidden = night;
     out('night').hidden = !night;
+    out('day').hidden = night;
 
     // If the chosen class no longer fits the party, switch to the cheapest one that does
     const fits = (k) => state.pax <= k.pax && state.bags <= k.bags;
@@ -288,9 +288,17 @@ export function initBooking(form, cfg, { onDone } = {}) {
   };
 }
 
-/** "Friday 25 December" in the page's language */
-function longDate(iso) {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+/** "2026-12-25" → "Friday 25 December": spelled out, because 04/05 reads as May or April depending on the guest */
+function longDay(iso) {
+  const day = new Date(`${iso}T12:00`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return day.charAt(0).toUpperCase() + day.slice(1).replace(',', '');
+}
+
+/** "23:40" + 40 → "00:20" */
+function addMinutes(time, minutes) {
+  const [h, m] = time.split(':').map(Number);
+  const total = (h * 60 + m + minutes) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
 function fmtMin(m) { return m >= 60 ? `${Math.floor(m / 60)} ${t('h')} ${String(m % 60).padStart(2, '0')}` : `${m} ${t('min')}`; }

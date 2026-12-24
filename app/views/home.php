@@ -424,13 +424,16 @@
                 <label for="b-to"><?= t('reserve.destination') ?></label>
                 <div class="select"><select id="b-to" name="to" required></select></div>
               </div>
-              <div class="book__info book__route-meta mono"><span data-out="distance">—</span><span data-out="duration">—</span></div>
+              <dl class="recap recap--pair">
+                <div><dt><?= t('reserve.distance') ?></dt><dd data-out="distance">—</dd></div>
+                <div><dt><?= t('reserve.duration') ?></dt><dd data-out="duration">—</dd></div>
+              </dl>
             </fieldset>
 
             <!-- Step 2 — When -->
             <fieldset class="book__step" data-step="2">
               <legend class="sr-only"><?= t('reserve.legend_when') ?></legend>
-              <div class="grid-2">
+              <div class="grid-2 grid-2--stack">
                 <div class="field"><label for="b-date"><?= t('reserve.date') ?></label><input type="date" id="b-date" name="date" required></div>
                 <div class="field"><label for="b-time"><?= t('reserve.time') ?></label><div class="select"><select id="b-time" name="time" required></select></div></div>
               </div>
@@ -438,8 +441,12 @@
                 <div class="field"><label for="b-pax"><?= t('reserve.guests') ?></label><div class="stepper" data-stepper="pax"><button type="button" aria-label="<?= t('reserve.fewer_guests') ?>">−</button><input type="number" id="b-pax" name="pax" value="2" min="1" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_guests') ?>">+</button></div></div>
                 <div class="field"><label for="b-bags"><?= t('reserve.bags') ?></label><div class="stepper" data-stepper="bags"><button type="button" aria-label="<?= t('reserve.fewer_bags') ?>">−</button><input type="number" id="b-bags" name="bags" value="2" min="0" max="7" readonly><button type="button" aria-label="<?= t('reserve.more_bags') ?>">+</button></div></div>
               </div>
-              <div class="field"><label for="b-notes"><?= t('reserve.notes') ?></label><textarea id="b-notes" name="notes" rows="2" placeholder="<?= t('reserve.notes_ph') ?>"></textarea></div>
-              <p class="book__info book__pickup" aria-live="polite"><span class="mono muted"><?= t('reserve.your_pickup') ?></span><strong data-out="pickupWhen"></strong><span data-out="pickupWhere"></span><span class="book__note" data-out="night" hidden><?= t('reserve.night') ?></span></p>
+              <div class="recap" aria-live="polite">
+                <p class="recap__label" data-out="day"><?= t('reserve.your_pickup') ?></p>
+                <p class="recap__note" data-out="night" hidden><?= t('reserve.night') ?></p>
+                <p class="recap__main" data-out="pickupDay">—</p>
+                <p class="recap__sub" data-out="pickupTimes"></p>
+              </div>
             </fieldset>
 
             <!-- Step 3 — Car -->
@@ -457,6 +464,7 @@
                 <div class="field"><label for="b-phone"><?= t('reserve.mobile') ?></label><input type="tel" id="b-phone" name="phone" autocomplete="tel" placeholder="+33 …" required></div>
                 <div class="field"><label for="b-email"><?= t('reserve.email') ?></label><input type="email" id="b-email" name="email" autocomplete="email" required></div>
               </div>
+              <div class="field"><label for="b-notes"><?= t('reserve.notes') ?></label><textarea id="b-notes" name="notes" rows="2" placeholder="<?= t('reserve.notes_ph') ?>"></textarea></div>
               <input type="text" name="company_website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
               <div class="book__turnstile" data-turnstile></div>
               <label class="check"><input type="checkbox" name="terms" required><span></span><span class="check__text"><?= t('reserve.terms_html', ['terms' => route('terms'), 'privacy' => route('privacy')]) ?></span></label>
