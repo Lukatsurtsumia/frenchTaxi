@@ -3,7 +3,7 @@
    Live fixed-fare quote on every change; the server re-prices on submit.
    ========================================================================== */
 import { quote, routeKm, routeMinutes, isNight, euro } from './pricing.js';
-import { t, url, lang, plural, whatsapp, turnstileKey } from './i18n.js';
+import { t, url, lang, plural, whatsapp, phone, turnstileKey } from './i18n.js';
 import { createTurnstile } from './turnstile.js';
 
 export function initBooking(form, cfg) {
@@ -214,18 +214,35 @@ export function initBooking(form, cfg) {
     }
 
     out('ref').textContent = ref;
-    const wa = out('whatsapp');
-    const route = `${cfg.byId[state.from].name} → ${cfg.byId[state.to].name}`;
-    const msg = `${t('wa_hello', { ref })}\n${route}\n${state.date} ${t('wa_at')} ${state.time} · ${plural(state.pax, 'guest')}, ${plural(state.bags, 'bag')}\n${cfg.classById[state.cls].name} · ${euro(total)}\n${payload.name} · ${payload.phone}`;
-    wa.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`;
-    if (offline) {
-      out('doneText').textContent = t('offline');
-      wa.hidden = false;
-    } else {
-      out('doneText').textContent = t(emailed ? 'done' : 'done_noemail', { total: euro(total), email: payload.email });
-      wa.hidden = true;
-    }
+    out('received').hidden = offline;
+    if (offline) out('doneText').textContent = whatsapp ? t('offline') : t('offline_phone', { phone });
+    else out('doneText').textContent = t(emailed ? 'done' : 'done_noemail', { total: euro(total), email: payload.email });
+
+    // Free alternative to the paid WhatsApp API: the guest sends the booking from their own WhatsApp
+    out('whatsapp').hidden = !whatsapp;
+    out('waHint').hidden = !whatsapp || offline;   // the offline text already asks for it
+    if (whatsapp) out('whatsapp').href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage(ref, total, payload))}`;
     go(5);
+  }
+
+  /** The booking as a plain-text chat message, in the guest's language; empty fields are left out */
+  function whatsappMessage(ref, total, guest) {
+    const extras = state.extras.map((id) => cfg.extras.find((e) => e.id === id)?.name).filter(Boolean);
+    const [y, m, d] = state.date.split('-');
+    return [
+      t('wa_hello', { ref }),
+      '',
+      `${cfg.byId[state.from].name} → ${cfg.byId[state.to].name}`,
+      `${d}/${m}/${y} ${t('wa_at')} ${state.time}`,
+      `${cfg.classById[state.cls].name} · ${plural(state.pax, 'guest')}, ${plural(state.bags, 'bag')}`,
+      extras.length ? `${t('wa_extras')} ${extras.join(', ')}` : null,
+      guest.flight ? `${t('wa_flight')} ${guest.flight}` : null,
+      `${t('wa_total')} ${euro(total)}`,
+      '',
+      `${guest.name} · ${guest.phone}`,
+      guest.email,
+      guest.notes ? `${t('wa_notes')} ${guest.notes}` : null,
+    ].filter((line) => line !== null).join('\n');
   }
 
   /* ---------- Public API (used by route links, fleet rows, van button) ---------- */

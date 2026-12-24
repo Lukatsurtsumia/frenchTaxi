@@ -172,7 +172,8 @@ return [
         'terms_html' => 'I accept the <a href="{terms}" target="_blank" rel="noopener">booking terms</a> and have read the <a href="{privacy}" target="_blank" rel="noopener">privacy policy</a>.',
         'received' => 'Reservation request received',
         'done_text' => 'Your concierge will confirm by email within ten minutes.',
-        'whatsapp' => 'Continue on WhatsApp',
+        'whatsapp' => 'Send on WhatsApp',
+        'whatsapp_hint' => 'Send us the booking on WhatsApp too, so we can reply to you there. The message is already written.',
         'new' => 'New reservation',
         'back' => 'Back',
         'continue' => 'Continue',
@@ -257,10 +258,15 @@ return [
         'continue' => 'Continue',
         'sending' => 'Sending…',
         'offline' => 'We could not reach the reservation desk from this page. Send your request to the concierge on WhatsApp in one tap — everything is pre-filled.',
+        'offline_phone' => 'We could not reach the reservation desk from this page. Please call us on {phone} to book.',
         'done' => 'Fixed fare {total}. A summary has been sent to {email}. Your concierge will confirm the booking by email within ten minutes.',
         'done_noemail' => 'Fixed fare {total}. Your concierge will confirm the booking by email within ten minutes.',
         'wa_hello' => 'Hello {brand} — reservation {ref}',
         'wa_at' => 'at',
+        'wa_extras' => 'Extras:',
+        'wa_flight' => 'Flight / yacht:',
+        'wa_total' => 'Fixed fare:',
+        'wa_notes' => 'Notes:',
         'pick_two' => 'Pick two places',
         'open_menu' => 'Open menu',
         'close_menu' => 'Close menu',
@@ -332,6 +338,7 @@ HTML,
 <p>To protect the booking form against abuse we keep a one-way hash of your IP address for ten minutes (legitimate interest, Art. 6(1)(f) GDPR).</p>
 <h2>Who receives it</h2>
 <p>Only our concierge and the chauffeur assigned to your ride, and our hosting and email providers acting on our instructions. We never sell your data.</p>
+<p>If you choose to send us your booking on WhatsApp, the message also passes through WhatsApp, under WhatsApp's own privacy policy. This is optional.</p>
 <h2>How long we keep it</h2>
 <p>Booking requests are kept for three years after your last ride, then deleted. Invoices are kept for ten years as required by French accounting law.</p>
 <h2>Cookies and tracking</h2>

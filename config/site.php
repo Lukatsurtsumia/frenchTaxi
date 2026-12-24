@@ -25,7 +25,9 @@ return [
     'contact' => [
         'phone'         => '+33 4 93 00 00 00',          // TODO real concierge number (display format)
         'phone_e164'    => '+33493000000',               // TODO same number, digits only with +
-        'whatsapp'      => '33493000000',                // TODO WhatsApp number, digits only, no +
+        // TODO WhatsApp number that receives bookings, with country code, e.g. '+33 6 12 34 56 78'.
+        // Empty = no WhatsApp buttons. Set it in config/site.local.php on the server.
+        'whatsapp'      => '',
         'email'         => 'concierge@azelle-taxi.example', // TODO public contact email
     ],
 
@@ -80,7 +82,7 @@ return [
     'show_reviews' => false,                             // TODO set to true once lang/*.php holds real reviews
 
     // Date shown on the legal pages: change it whenever you edit those texts
-    'legal_updated' => '2026-12-19',
+    'legal_updated' => '2026-12-24',
 
     // Cancellation policy used in the booking terms
     'policy' => [

@@ -1,8 +1,9 @@
-/* Language helpers. The page injects window.APP = { base, lang, t, whatsapp, turnstile } (see app/views/home.php). */
+/* Language helpers. The page injects window.APP = { base, lang, t, whatsapp, phone, turnstile } (see app/views/home.php). */
 const APP = window.APP || { base: '/', lang: 'en', t: {}, whatsapp: '' };
 
 export const lang = APP.lang;
-export const whatsapp = APP.whatsapp;
+export const whatsapp = APP.whatsapp || '';   // digits only; '' = WhatsApp is off
+export const phone = APP.phone || '';
 export const turnstileKey = APP.turnstile || '';
 
 /** Absolute URL under the site base, so pages under /fr/ load the same files */

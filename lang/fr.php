@@ -171,7 +171,8 @@ return [
         'terms_html' => 'J\'accepte les <a href="{terms}" target="_blank" rel="noopener">conditions de réservation</a> et j\'ai lu la <a href="{privacy}" target="_blank" rel="noopener">politique de confidentialité</a>.',
         'received' => 'Demande de réservation reçue',
         'done_text' => 'Votre conciergerie vous confirmera par e-mail sous dix minutes.',
-        'whatsapp' => 'Continuer sur WhatsApp',
+        'whatsapp' => 'Envoyer sur WhatsApp',
+        'whatsapp_hint' => 'Envoyez-nous aussi la réservation sur WhatsApp pour que nous puissions vous y répondre. Le message est déjà rédigé.',
         'new' => 'Nouvelle réservation',
         'back' => 'Retour',
         'continue' => 'Continuer',
@@ -254,10 +255,15 @@ return [
         'continue' => 'Continuer',
         'sending' => 'Envoi…',
         'offline' => "Impossible de joindre le service de réservation depuis cette page. Envoyez votre demande à la conciergerie sur WhatsApp en un geste — tout est prérempli.",
+        'offline_phone' => 'Impossible de joindre le service de réservation depuis cette page. Appelez-nous au {phone} pour réserver.',
         'done' => 'Prix fixe {total}. Un récapitulatif a été envoyé à {email}. Votre conciergerie confirmera la réservation par e-mail sous dix minutes.',
         'done_noemail' => 'Prix fixe {total}. Votre conciergerie confirmera la réservation par e-mail sous dix minutes.',
         'wa_hello' => 'Bonjour {brand} — réservation {ref}',
         'wa_at' => 'à',
+        'wa_extras' => 'Options :',
+        'wa_flight' => 'Vol / yacht :',
+        'wa_total' => 'Prix fixe :',
+        'wa_notes' => 'Remarques :',
         'pick_two' => 'Choisissez deux lieux',
         'open_menu' => 'Ouvrir le menu',
         'close_menu' => 'Fermer le menu',
@@ -326,6 +332,7 @@ HTML,
 <p>Pour protéger le formulaire contre les abus, nous conservons pendant dix minutes une empreinte irréversible de votre adresse IP (intérêt légitime, art. 6.1.f du RGPD).</p>
 <h2>Destinataires</h2>
 <p>Uniquement notre conciergerie et le chauffeur affecté à votre trajet, ainsi que nos prestataires d'hébergement et d'e-mail agissant sur nos instructions. Nous ne vendons jamais vos données.</p>
+<p>Si vous choisissez de nous envoyer votre réservation sur WhatsApp, le message transite aussi par WhatsApp, selon sa propre politique de confidentialité. Cet envoi est facultatif.</p>
 <h2>Durée de conservation</h2>
 <p>Les demandes de réservation sont conservées trois ans après votre dernier trajet, puis supprimées. Les factures sont conservées dix ans conformément au droit comptable français.</p>
 <h2>Cookies et traceurs</h2>

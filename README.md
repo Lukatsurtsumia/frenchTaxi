@@ -76,7 +76,8 @@ public/
   - Live fixed-fare quote with a night surcharge.
   - Vehicles that can't fit the party are disabled automatically.
   - Extras, validation and a reference number.
-  - If the server can't be reached, a pre-filled WhatsApp message is offered instead.
+  - After booking, "Send on WhatsApp" opens the guest's own WhatsApp with the booking already written, addressed to `contact.whatsapp`. It is free (no API), but the guest has to press send; every booking is also saved on the server. No number set = no WhatsApp buttons.
+  - If the server can't be reached, the same WhatsApp message is offered instead, or the phone number when WhatsApp is off.
 - **Accessibility.** Supports `prefers-reduced-motion` (no smooth scroll or scrubbing), keyboard focus styles and semantic form controls.
 
 ## Languages (English / French)

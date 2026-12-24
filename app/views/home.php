@@ -20,7 +20,7 @@
     'provider' => ['@type' => 'LocalBusiness', 'name' => site('brand'), 'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Nice', 'addressCountry' => 'FR']],
   ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 
-  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'models' => ['hero' => ['src' => asset('assets/models/tucson.car'), 'shadow' => asset('assets/models/tucson_ao.png')], 'van' => ['src' => asset('assets/models/van.glb'), 'shadow' => asset('assets/models/van_ao.png')]], 't' => tr('js'), 'whatsapp' => site('contact.whatsapp'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
+  <script>window.APP = <?= json_encode(['base' => site('base'), 'lang' => lang(), 'ref' => ref_prefix(), 'models' => ['hero' => ['src' => asset('assets/models/tucson.car'), 'shadow' => asset('assets/models/tucson_ao.png')], 'van' => ['src' => asset('assets/models/van.glb'), 'shadow' => asset('assets/models/van_ao.png')]], 't' => tr('js'), 'whatsapp' => whatsapp_number(), 'phone' => site('contact.phone'), 'turnstile' => (string) site('security.turnstile_site_key')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>
 </head>
 <body class="is-loading">
 <?php require __DIR__ . '/partials/demo-badge.php'; ?>
@@ -86,7 +86,9 @@
       <a href="#reserve" class="btn btn--gold menu__book"><span><?= t('nav.book') ?></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <div class="menu__contact">
         <a href="tel:<?= e(site('contact.phone_e164')) ?>" class="btn btn--ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.6 4.2-2 1.3a11 11 0 0 0 5.8 5.8l1.3-2 4.2 1.6v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg><span><?= t('nav.call') ?></span></a>
-        <a href="https://wa.me/<?= e(site('contact.whatsapp')) ?>" class="btn btn--ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/></svg><span>WhatsApp</span></a>
+        <?php if (whatsapp_number() !== ''): ?>
+        <a href="https://wa.me/<?= whatsapp_number() ?>" class="btn btn--ghost" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/></svg><span>WhatsApp</span></a>
+        <?php endif; ?>
       </div>
       <p class="menu__meta mono">
         <a href="mailto:<?= e(site('contact.email')) ?>"><?= e(site('contact.email')) ?></a>
@@ -464,10 +466,11 @@
             <!-- Done -->
             <div class="book__step book__done" data-step="5" aria-live="polite">
               <div class="done__seal"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/><path d="M26 41l9 9 19-20"/></svg></div>
-              <p class="mono muted"><?= t('reserve.received') ?></p>
+              <p class="mono muted" data-out="received"><?= t('reserve.received') ?></p>
               <h3 class="done__ref" data-out="ref">NA-000000</h3>
               <p class="done__text" data-out="doneText"><?= t('reserve.done_text') ?></p>
-              <a class="btn btn--ghost" data-out="whatsapp" href="#" target="_blank" rel="noopener" hidden><span><?= t('reserve.whatsapp') ?></span></a>
+              <p class="done__text" data-out="waHint" hidden><?= t('reserve.whatsapp_hint') ?></p>
+              <a class="btn btn--gold" data-out="whatsapp" href="#" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/></svg><span><?= t('reserve.whatsapp') ?></span></a>
               <button type="button" class="btn btn--ghost" data-action="new"><span><?= t('reserve.new') ?></span></button>
             </div>
           </div>

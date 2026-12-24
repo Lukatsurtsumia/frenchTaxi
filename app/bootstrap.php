@@ -128,6 +128,12 @@ function import_map(): string
     return json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
 }
 
+/** WhatsApp number as wa.me needs it: digits only, country code first ("+33 6 12…" → "33612…"). '' = WhatsApp is off. */
+function whatsapp_number(): string
+{
+    return ltrim(preg_replace('/\D+/', '', (string) site('contact.whatsapp')), '0');
+}
+
 /** Fill {company.legal_name}-style tokens in legal texts with config values */
 function fill_site_tokens(string $html): string
 {

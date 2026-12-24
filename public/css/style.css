@@ -608,7 +608,7 @@ html.no-webgl .van__hint { display: none; }
   .menu__media { display: block; order: 2; flex: 1 1 0; height: auto; min-height: 0; max-height: 220px; margin: 22px 0; border-radius: 18px; }
   .menu__foot { position: static; order: 3; display: grid; grid-template-columns: 1fr; gap: 10px; }
   .menu__book { justify-content: center; }
-  .menu__contact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .menu__contact { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
   .menu__contact .btn { justify-content: center; gap: 10px; }
   .menu__meta { margin: 8px 0 0; justify-content: space-between; font-size: 10px; }
   /* No costly paint effects on phones: they made scrolling slow on older ones */

@@ -12,7 +12,7 @@ return [
     'contact' => [
         'phone'      => '+33 4 00 00 00 00',
         'phone_e164' => '+33400000000',
-        'whatsapp'   => '33400000000',
+        'whatsapp'   => '+33 6 00 00 00 00',   // receives the bookings customers send
         'email'      => 'concierge@your-domain.fr',
     ],
 
