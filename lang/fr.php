@@ -310,6 +310,8 @@ return [
     'legal' => [
         'title' => 'Mentions légales',
         'updated' => 'Dernière mise à jour : {date}',
+        'pending' => 'À compléter avant la mise en service.',
+        'pending_note' => "Ce site est une version de présentation. Les informations restantes sur l'entreprise seront ajoutées avant la mise en service.",
         'body' => <<<HTML
 <h2>Éditeur du site</h2>
 <p>{site:company.legal_name}, {site:company.legal_form}<br>Siège social : {site:company.address}<br>{site:company.rcs} · SIRET {site:company.siret} · TVA {site:company.vat}<br>Inscrite au registre des exploitants de voitures de transport avec chauffeur sous le n° {site:company.vtc_register}</p>

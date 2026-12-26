@@ -781,6 +781,7 @@ html.no-webgl .van__hint { display: none; }
 .prose > .mono { margin-bottom: 48px; font-size: 11px; }
 .prose h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 3vw, 32px); color: var(--ivory); margin: 44px 0 12px; }
 .prose p, .prose ul { margin: 0 0 16px; }
+.prose .prose__note { padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgba(212,180,122,.08); color: var(--ivory); }
 .prose ul { padding-left: 20px; }
 .prose a:not(.btn) { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 

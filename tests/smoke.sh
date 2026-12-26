@@ -40,6 +40,9 @@ check /privacy              200 ''
 check /fr/confidentialite   200 ''
 check /terms                200 ''
 check /fr/conditions        200 ''
+for page in /legal /fr/mentions-legales /privacy /fr/confidentialite /terms /fr/conditions; do
+  ! curl -s "$BASE$page" | grep -qE '\[\[|\{site:' || fail "$page shows an unfilled detail"
+done
 check /does-not-exist       404 'href="/#fleet"'
 check /sitemap.xml          200 'hreflang="fr"'
 check /api/pricing.php      200 '"locations"'

@@ -134,10 +134,55 @@ function whatsapp_number(): string
     return ltrim(preg_replace('/\D+/', '', (string) site('contact.whatsapp')), '0');
 }
 
-/** Fill {company.legal_name}-style tokens in legal texts with config values */
+/** True while a legal detail in config/site.php is still a [[...]] placeholder (or empty) */
+function is_blank_detail(string $key): bool
+{
+    $value = trim((string) site($key));
+    return $value === '' || str_starts_with($value, '[[');
+}
+
+/**
+ * Fill {site:company.legal_name}-style tokens in legal texts with config values.
+ * Visitors never see a [[...]] placeholder: the part of the text that needs a missing detail is left out, and a
+ * note on top says that details are still to come. Both disappear by themselves once config has the real values.
+ */
 function fill_site_tokens(string $html): string
 {
-    return preg_replace_callback('/\{site:([a-z_.]+)\}/', fn ($m) => e((string) site($m[1])), $html);
+    $token = '\{site:([a-z_.]+)\}';
+    $missing = false;
+
+    // The company name falls back to the brand, so the sentences around it still read well
+    if (is_blank_detail('company.legal_name')) {
+        $missing = str_contains($html, '{site:company.legal_name}');
+        $html = str_replace('{site:company.legal_name}', e((string) site('brand')), $html);
+    }
+    // "Name, {address} …" → "Name …" (company details only: other commas belong to the sentence)
+    $html = preg_replace_callback('/, \{site:(company\.[a-z_]+)\}/', function ($m) use (&$missing) {
+        if (!is_blank_detail($m[1])) return $m[0];
+        $missing = true;
+        return '';
+    }, $html);
+    // Elsewhere, leave out the line, "A · B" item or sentence that needs the missing detail
+    $html = preg_replace_callback('#<p>(.*?)</p>#s', function ($p) use ($token, &$missing) {
+        $lines = [];
+        $cut = false;
+        foreach (explode('<br>', $p[1]) as $line) {
+            $glue = str_contains($line, ' · ') ? ' · ' : ' ';
+            $parts = $glue === ' ' ? preg_split('/(?<=\.)\s+(?=\p{Lu})/u', $line) : explode($glue, $line);
+            $kept = array_filter($parts, function ($part) use ($token) {
+                preg_match_all("/$token/", $part, $m);
+                return !array_filter($m[1], 'is_blank_detail');
+            });
+            if (count($kept) < count($parts)) $cut = true;
+            if ($kept) $lines[] = implode($glue, $kept);
+        }
+        if (!$cut) return $p[0];
+        $missing = true;
+        return '<p>' . ($lines ? implode('<br>', $lines) : t('legal.pending')) . '</p>';
+    }, $html);
+
+    $html = preg_replace_callback("/$token/", fn ($m) => e((string) site($m[1])), $html);
+    return ($missing ? '<p class="prose__note">' . t('legal.pending_note') . "</p>\n" : '') . $html;
 }
 
 function fill_brand(array $strings): array

@@ -316,6 +316,8 @@ return [
     'legal' => [
         'title' => 'Legal notice',
         'updated' => 'Last updated: {date}',
+        'pending' => 'To be added before launch.',
+        'pending_note' => 'This website is a preview. The remaining company details will be added before launch.',
         'body' => <<<HTML
 <h2>Publisher</h2>
 <p>{site:company.legal_name}, {site:company.legal_form}<br>Registered office: {site:company.address}<br>{site:company.rcs} · SIRET {site:company.siret} · VAT {site:company.vat}<br>Registered in the French register of VTC operators under no. {site:company.vtc_register}</p>

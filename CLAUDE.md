@@ -53,7 +53,7 @@ Formula: km = haversine × `roadFactor` + detours; fare = `max(min, base + km ×
 
 ## Placeholders
 
-Placeholders live in `config/site.php` (marked `TODO`, legal ones as `[[...]]`). Real values go in the git-ignored `config/site.local.php`, merged over it by `site()`. Reviews are hidden by `show_reviews`; never enable it with invented reviews. The photo credits on the legal notice page (`config/credits.php`, Wikimedia CC BY/BY-SA) must stay as long as those photos are used.
+Placeholders live in `config/site.php` (marked `TODO`, legal ones as `[[...]]`). `fill_site_tokens()` leaves the `[[...]]` ones out of the legal pages and shows a "details to be added" note until they are filled in. Real values go in the git-ignored `config/site.local.php`, merged over it by `site()`. Reviews are hidden by `show_reviews`; never enable it with invented reviews. The photo credits on the legal notice page (`config/credits.php`, Wikimedia CC BY/BY-SA) must stay as long as those photos are used.
 
 ## Deployment
 
